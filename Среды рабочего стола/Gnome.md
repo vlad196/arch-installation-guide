@@ -10,7 +10,7 @@ sed '/# Default repositories/i\
 **Установка:**
 
 ```bash
-sudo -u vlad paru -Sy --needed gnome gnome-extra gnome-tweaks
+runuser -u vlad paru -Sy --needed gnome gnome-extra gnome-tweaks
 ```
 
 **Включить оконный менеджер:**

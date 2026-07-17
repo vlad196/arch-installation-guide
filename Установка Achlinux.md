@@ -236,7 +236,7 @@ passwd vlad
 ## Настройка компилятора и пакетного менеджера:
 **Переназначить флаги GCC для пользователя:**
 ```bash
-sudo -u vlad bash -c 'cat << _EOF_ > /home/vlad/.makepkg.conf
+runuser -u vlad bash -c 'cat << _EOF_ > /home/vlad/.makepkg.conf
 CFLAGS="-march=native -mtune=native -O2 -pipe -fno-plt -fexceptions \\
 -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security \\
 -fstack-clash-protection -fcf-protection"
@@ -253,11 +253,11 @@ _EOF_'
 Отличительной особенностью PARU является одновременно и то что он написан на Rust и то что он позволяет достаточно удобно работать с PKGBUILD
 **Скачать PARU и войти в его каталог:**
 ```bash
-sudo -u vlad git clone https://aur.archlinux.org/paru.git /home/vlad/bin/paru
+runuser -u vlad git clone https://aur.archlinux.org/paru.git /home/vlad/bin/paru
 ```
 **Создать пакет, установить его и перейти обратно в корень**
 ```bash
-(cd /home/vlad/bin/paru/ && sudo -u vlad makepkg -si)
+(cd /home/vlad/bin/paru/ && runuser -u vlad makepkg -si)
 ```
 
 **Добавить возможность редактирования в paru:**
@@ -270,6 +270,10 @@ sed '/FileManager/s/vifm$/nvim/' -i /etc/paru.conf
 ```bash
 sed '/SudoLoop/s/^#//' -i /etc/paru.conf
 ```
+
+>[!NOTE]
+>Пакеты из репозиториев (не AUR) можно устанавливать и напрямую через `pacman -S` от root. `runuser -u vlad paru` используется для единообразия — сначала `paru` проверяет репозитории, затем AUR.
+
 ### Добавление своего стека репозиториев:
 **Сделать копию pacman.conf:**
 ```bash
@@ -341,19 +345,19 @@ reflector --verbose -l 5 -p https --sort rate --save /etc/pacman.d/mirrorlist
 ```
 **Инициализация:**
 ```bash
-sudo -u vlad paru -Sy archlinux-keyring && sudo -u vlad paru -Su
+runuser -u vlad paru -Sy archlinux-keyring && runuser -u vlad paru -Su
 ```
 ### Добавление пакетов:
 **Скачать необходимые пакеты. Микрокод, f2fs пакеты, менеджер сети, менеджер efiboot, lvm2 и дополнительные шрифты:**
 ```bash
-sudo -u vlad paru -S --needed wget man f2fs-tools amd-ucode \
+runuser -u vlad paru -S --needed wget man f2fs-tools amd-ucode \
 efibootmgr networkmanager bluez pipewire  \
 lib32-pipewire noto-fonts-cjk ttf-hannom \
 wl-clipboard terminus-font xdg-utils mailcap
 ```
 
 ```bash
-sudo -u vlad paru -S --asdeps --needed bat devtools lib32-dbus pipewire-pulse pipewire-jack lib32-pipewire-jack lib32-libavtp lib32-libsamplerate lib32-libpulse lib32-speexdsp lib32-pipewire-v4l2
+runuser -u vlad paru -S --asdeps --needed bat devtools lib32-dbus pipewire-pulse pipewire-jack lib32-pipewire-jack lib32-libavtp lib32-libsamplerate lib32-libpulse lib32-speexdsp lib32-pipewire-v4l2
 ```
 ## Первоначальная настройка:
 ### Включение и настройка сети и bluetooth:
@@ -382,7 +386,7 @@ systemctl enable bluetooth.service
 ### Ananicy CPP и готовые правила
 Установка:
 ```bash
-sudo -u vlad paru -S --needed ananicy-cpp cachyos-ananicy-rules
+runuser -u vlad paru -S --needed ananicy-cpp cachyos-ananicy-rules
 ```
 Запуск:
 ```bash
@@ -397,7 +401,7 @@ systemctl enable systemd-oomd.service
 ### irqbalance
 Установка:
 ```bash
-paru -S irqbalance
+runuser -u vlad paru -S irqbalance
 ```
 Запуск:
 ```bash
@@ -406,18 +410,18 @@ systemctl enable irqbalance.service
 ### ccache
 Установка:
 ```bash
-paru -S ccache
+runuser -u vlad paru -S ccache
 ```
 Отредактировать makepkg.conf:
 ```bash
-sudo -u vlad bash -c 'cat << _EOF_ >> /home/vlad/.makepkg.conf
+runuser -u vlad bash -c 'cat << _EOF_ >> /home/vlad/.makepkg.conf
 BUILDENV=(!distcc color ccache check !sign)
 _EOF_'
 ```
 ## Установка и запуск планировщика, если ядро с sched-ext
 ```bash
-sudo -u vlad paru -Sy scx-scheds && \
-sudo systemctl enable scx
+runuser -u vlad paru -Sy scx-scheds && \
+systemctl enable scx
 ```
 
 ## Настойка подкачки отключения упреждённого чтения:
@@ -444,7 +448,7 @@ _EOF_
 
 ### I/O планировщики для разного типа устройств хранения
 ```bash
-cat << _EOF__ > /etc/udev/rules.d/60-ioschedulers.rules
+cat << '_EOF_' > /etc/udev/rules.d/60-ioschedulers.rules
 # HDD
 ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", \
     ATTR{queue/scheduler}="bfq"
@@ -523,7 +527,7 @@ _EOF_
 ```
 ### Установка SECURE BOOT:
 ```bash
-sudo -u vlad paru -S  sbctl
+runuser -u vlad paru -S  sbctl
 ```
 **Проверить, что secure boot в setup mode: Enabled (нужно удалить старые ключи из биоса):**
 ```bash
@@ -614,11 +618,11 @@ mkdir -p /efi/EFI/LINUX
 
 **Установить ядро и нужные компоненты:**
 ```bash
-sudo -u vlad paru -S --needed $MAIN_KERNEL  $MAIN_KERNEL-headers mkinitcpio-firmware
+runuser -u vlad paru -S --needed $MAIN_KERNEL  $MAIN_KERNEL-headers mkinitcpio-firmware
 ```
 
 ```bash
-sudo -u vlad paru -S --needed --asdeps wireless-regdb linux-firmware  modprobed-db cachyos-ksm-settings
+runuser -u vlad paru -S --needed --asdeps wireless-regdb linux-firmware  modprobed-db cachyos-ksm-settings
 ```
 
 > [!NOTE]
@@ -657,7 +661,7 @@ sbctl sign -s /efi/EFI/Boot/bootx64.efi
 ### memtest86:
 **Установка:**
 ```bash
-sudo -u vlad paru -S memtest86-efi
+runuser -u vlad paru -S memtest86-efi
 ```
 **Запустить скрипт установки и следуем инструкциям:**
 ```bash
@@ -690,7 +694,7 @@ _EOF_
 ### fwupd:
 **Установка:**
 ```bash
-sudo -u vlad paru -S --needed fwupd
+runuser -u vlad paru -S --needed fwupd
 ```
 **Подписать:**
 ```bash
@@ -729,7 +733,7 @@ sed -i "/^HOOKS=/ s/\(systemd\)\(.*\)$/\1 plymouth\2/" /etc/mkinitcpio.conf.d/mk
 ### Настройка plymouth:
 **Установка пакетов:**
 ```bash
-sudo -u vlad paru -S plymouth plymouth-theme-arch-bgrt
+runuser -u vlad paru -S plymouth plymouth-theme-arch-bgrt
 ```
 **Выбрать тему arch-bqrt:**
 ```
@@ -762,7 +766,7 @@ _EOF_
 
 **Установка:**
 ```bash
-sudo -u vlad paru -S --needed avahi nss-mdns
+runuser -u vlad paru -S --needed avahi nss-mdns
 ```
 
 **Включить avahi-daemon.service:**
@@ -783,7 +787,7 @@ _EOF_
 ### AppArmor
 **Установить сам apparmor (audit тоже качает ):**
 ```bash
-sudo -u vlad paru -S apparmor
+runuser -u vlad paru -S apparmor
 ```
 **Запустить юнит apparmor:**
 ```bash
@@ -809,7 +813,7 @@ mkinitcpio -P
 #### Для работы уведомлений от Apparmor нужно:
 **Установить пакеты:**
 ```bash
-sudo -u vlad paru -S --asdeps --needed python-notify2 python-psutil
+runuser -u vlad paru -S --asdeps --needed python-notify2 python-psutil
 ```
 **Создать группу аудита:**
 ```bash
@@ -825,11 +829,11 @@ sed '/log_group = root/s/root/audit/' -i /etc/audit/auditd.conf
 ```
 **Создать папку автостарт, если нет:**
 ```bash
-sudo -u vlad mkdir -p /home/vlad/.config/autostart
+runuser -u vlad mkdir -p /home/vlad/.config/autostart
 ```
 **Добавить .desktop файл для уведомления:**
 ```bash
-sudo -u vlad bash -c 'cat << _EOF_ >> /home/vlad/.config/autostart/apparmor-notify.desktop
+runuser -u vlad bash -c 'cat << _EOF_ >> /home/vlad/.config/autostart/apparmor-notify.desktop
 [Desktop Entry]
 Type=Application
 Name=AppArmor Notify
@@ -865,13 +869,13 @@ sed '/write-cache/s/^#//' -i /etc/apparmor/parser.conf
 
 **Установка:**
 ```bash
-sudo -u vlad paru -S --needed xdg-user-dirs
+runuser -u vlad paru -S --needed xdg-user-dirs
 ```
 
 **Указать папки для типовых каталогов:**
 ```bash
-sudo -u vlad mkdir -p /home/vlad/.config && \
-sudo -u vlad bash -c 'cat << _EOF_ > /home/vlad/.config/user-dirs.dirs
+runuser -u vlad mkdir -p /home/vlad/.config && \
+runuser -u vlad bash -c 'cat << _EOF_ > /home/vlad/.config/user-dirs.dirs
 # This file is written by xdg-user-dirs-update
 # If you want to change or add directories, just edit the line you are
 # interested in. All local changes will be retained on the next run.
@@ -892,7 +896,7 @@ _EOF_'
 
 ### Шрифты:
 ```bash
-sudo -u vlad paru -S --needed ttf-ubuntu-nerd ttf-spacemono ttf-meslo-nerd-font-powerlevel10k
+runuser -u vlad paru -S --needed ttf-ubuntu-nerd ttf-spacemono ttf-meslo-nerd-font-powerlevel10k
 ```
 
 ### Trim:
@@ -916,7 +920,7 @@ systemctl status fstrim.service
 ### ssh
 **Установка**:
 ```bash
-sudo -u vlad paru -S --needed openssh
+runuser -u vlad paru -S --needed openssh
 ```
 %%
 TODO: надо сюда добавить настройки по безопасности
@@ -1055,8 +1059,9 @@ paru -S --needed ufw
 **Стандартные настройки:**
 ```bash
 sudo ufw default deny && \
-sudo ufw allow ssh
-sudo ufw allow Bonjour
+sudo ufw allow ssh && \
+sudo ufw allow Bonjour && \
+sudo ufw allow LLMNR
 ```
 **Включение ufw:**
 ```bash

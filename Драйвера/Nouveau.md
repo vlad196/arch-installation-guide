@@ -8,15 +8,15 @@ Nouveau в очень активной разработке, поэтому че
 ##### **Mesa:**
  **Установка vulkan-nouveau:**
 ```bash
-sudo -u vlad paru -S --needed lib32-vulkan-nouveau vulkan-nouveau
+runuser -u vlad paru -S --needed lib32-vulkan-nouveau vulkan-nouveau
 ```
  **Установка Mesa's Vulkan layers:**
 ```bash
-sudo -u vlad paru -S --asdep --needed vulkan-mesa-layers lib32-vulkan-mesa-layers
+runuser -u vlad paru -S --asdep --needed vulkan-mesa-layers lib32-vulkan-mesa-layers
 ```
  **Установка Open-source VDPAU drivers:**
 ```bash
-sudo -u vlad paru -S --needed mesa-vdpau lib32-mesa-vdpau
+runuser -u vlad paru -S --needed mesa-vdpau lib32-mesa-vdpau
 ```
 
 #### Power Managemenet:
@@ -41,7 +41,7 @@ sed -e 's/\(MODULES=(\)/\1nouveau/' -i /etc/mkinitcpio.conf.d/mkinitcpio.conf
 Чтобы проверить поддерживается или нет, надо смотреть тут: https://nouveau.freedesktop.org/VideoAcceleration.html
 У меня NV166 (TU106) и пока не поддерживает.
 ```bash
-sudo -u vlad paru -Sy --needed nouveau-fw
+runuser -u vlad paru -Sy --needed nouveau-fw
 ```
 >[!NOTE]
 **UPDATE:** на данный момент ведётся разработка vulkan video от [Khronos]([Khronos Blog - The Khronos Group Inc](https://www.khronos.org/blog/an-introduction-to-vulkan-video)), которая должна привнести общий формат ускорения для всех видеокарт через vulkan. На данный момент вопрос с аппаратным ускорением в подвешенном состоянии.

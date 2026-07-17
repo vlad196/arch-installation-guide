@@ -201,31 +201,29 @@ _EOF_
 ```
 **Добавить скрипт в /etc/profile.d/ для переназначения GL и Mesa библиотек в зависимости от загруженного драйвера**
 ```bash
-cat << _EOF_ > /etc/profile.d/gpu_env_switcher.sh
-# Common settings
+cat << '_EOF_' > /etc/profile.d/gpu_env_switcher.sh
+# /etc/profile.d/gpu_env_switcher.sh
 __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
-# Check nvidia driver load
+
 if [[ -d /proc/driver/nvidia ]]; then
+    # NVIDIA proprietary driver
     export MESA_LOADER_DRIVER_OVERRIDE=zink \
-    GALLIUM_DRIVER=zink \
-    __GLX_VENDOR_LIBRARY_NAME=mesa \
-    PROTON_ENABLE_NGX_UPDATER=1 \
-    DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE=on \
-    DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE=on \
-    DXVK_NVAPI_DRS_NGX_DLSS_FG_OVERRIDE=on \
-    DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
-    DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
-    WEBKIT_DISABLE_DMABUF_RENDERER=1 #webviev on nvidia broken https://bugs.webkit.org/show_bug.cgi?id=261874
-# Check nvidia driver didn't load
-elif [[ ! -d /proc/driver/nvidia ]]; then
-    # Check nvidia loaders exist
-    if [[ -f /usr/share/glvnd/egl_vendor.d/10_nvidia.json || -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
-        export __GLX_VENDOR_LIBRARY_FILENAMES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
-            VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
-            MESA_VK_DEVICE_SELECT=10de:1f02 \
-            NOUVEAU_USE_ZINK=true \
-            ZINK_DEBUG=ioopt
-    fi
+           GALLIUM_DRIVER=zink \
+           __GLX_VENDOR_LIBRARY_NAME=mesa \
+           PROTON_ENABLE_NGX_UPDATER=1 \
+           DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE=on \
+           DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE=on \
+           DXVK_NVAPI_DRS_NGX_DLSS_FG_OVERRIDE=on \
+           DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
+           DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
+           WEBKIT_DISABLE_DMABUF_RENDERER=1
+else
+    # Nouveau
+    export __GLX_VENDOR_LIBRARY_FILENAMES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
+           VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
+           MESA_VK_DEVICE_SELECT=10de:1f02 \
+           NOUVEAU_USE_ZINK=true \
+           ZINK_DEBUG=ioopt
 fi
 _EOF_
 ```
@@ -238,7 +236,7 @@ systemctl enable mask-nvidia.service unmask-nvidia.service
 **Добавить евенты для включения/выключения управления питания во время работы**
 
 ```bash
-cat << _EOF_ > /etc/udev/rules.d/71-nvidia.rules
+cat << '_EOF_' > /etc/udev/rules.d/71-nvidia.rules
 # Enable runtime PM for NVIDIA VGA/3D controller devices on driver bind
 ACTION=="add|bind", SUBSYSTEM=="pci", DRIVERS=="nvidia", \
     ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", \

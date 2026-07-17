@@ -1,6 +1,6 @@
 
 ```bash
- sudo -u vlad paru -S grub grub-customizer
+ runuser -u vlad paru -S grub grub-customizer
 ```
 > [!INFO]
 Внимание: os-prober в плане безопасности специально отключено в grub (В /etc/default/grub написано почему изначально os_prober отключён: "Probing for other operating systems is disabled for security reasons. ")
