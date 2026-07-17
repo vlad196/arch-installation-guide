@@ -27,5 +27,5 @@ sudo aa-enforce <program>
 >Подробную информацию мы можем найти здесь: https://gitlab.com/apparmor/apparmor/-/wikis/Profiling_with_tools
 
 
->[!Info]
+>[!INFO]
 >Wiki по AppArmor: https://gitlab.com/apparmor/apparmor/-/wikis/home

@@ -6,11 +6,11 @@ sudo -u vlad paru -Sy --needed plasma-meta kde-{graphics,system,utilities,multim
 ```bash
 sudo -u vlad paru -S --asdep --needed {flatpak,plymouth}-kcm cracklib galera judy perl-dbd-mariadb python-{mysqlclient,libevdev,pyudev,yaml,gobject,lsp-server}  gtk3 gtk4 sshfs kplotting kleopatra languagetool unrar p7zip lzop lrzip arj dosfstools fatresize {exfat,nilfs}-utils {a,h}spell speech-dispatcher gst-libav kimageformats cryfs s-nail catdoc libappimage quota-tools freetds bluez-obex libwmf libopenraw webp-pixbuf-loader maliit-keyboard
 ```
->[!Note]
->Для роли phonon backend всегда выбираем VLC, т.к. на сегодня нормально [только он и поддерживается](https://community.kde.org/Distributions/Packaging_Recommendations#Non-Plasma_packages).
+>[!NOTE]
+>Для роли phonon backend всегда выбрать VLC, т.к. на сегодня нормально [только он и поддерживается](https://community.kde.org/Distributions/Packaging_Recommendations#Non-Plasma_packages).
 >При выборе tesdate нужно быть внимательней! Наш регион 96
 
-**Включаем экранный менеджер:**
+**Включить экранный менеджер:**
 ```bash
 mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql && \\
 sudo systemctl enable sddm.service
@@ -32,11 +32,11 @@ cp /usr/share/sddm/scripts/wayland-session /etc/sddm.conf.d/wayland-sesstion.con
 ```
 
 #### Для плавного перехода plymouth, нужно прописать следующее:
-**Для начала создаём папку, если её нет:**
+**Для начала создать папку, если её нет:**
 ```bash
 mkdir /etc/systemd/system/display-manager.service.d
 ```
-**Добавляем юнит:**
+**Добавить юнит:**
 ```bash
 cat << _EOF_ > /etc/systemd/system/display-manager.service.d/plymouth.conf
 [Unit]
@@ -54,17 +54,17 @@ _EOF_
 
 # KDE настройка после перезагрузки
 ### Настройка Dolphin:
-**Добавляем недостающие опциональные thumbnails для файлов:**
+**Добавить недостающие опциональные thumbnails для файлов:**
 ```bash
 paru -S --asdeps --needed libheif taglib
 ```
-**Добавляем дополнительные thumbnails для файлов:**
+**Добавить дополнительные thumbnails для файлов:**
 ```bash
 paru -S --needed libheif resvg raw-thumbnailer kde-thumbnailer-apk
 ```
 
 ### Автозагрузка:
-**Делаем автозагрузку usbguard:**
+**Сделать автозагрузку usbguard:**
 ```bash
 cat << _EOF_ > $HOME/.config/autostart/usbguard-qt.desktop
 [Desktop Entry]
@@ -80,7 +80,7 @@ Type=Application
 _EOF_
 ```
 
-**Делаем автозагрузку yd-go:**
+**Сделать автозагрузку yd-go:**
 ```bash
 cat << _EOF_ > $HOME/.config/autostart/yd-go-applet.desktop
 [Desktop Entry]
@@ -97,7 +97,7 @@ _EOF_
 
 ### Включение темы breeze для приложений GTK в Flatpak.
 
-**Удостоверяемся, что установлены порталы gtk:**
+**Удостовериться, что установлены порталы gtk:**
 ```bash
 paru -S --asdep xdg-desktop-portal-gtk
 ```
@@ -129,10 +129,10 @@ sudo ufw enable "KDE Connect"
 ```
 
 ### Оптимизация Firefox
-Включаем file picker Dolphin в Firefox:
-В about:config ищем `widget.use-xdg-desktop-portal.file-picker`, меняем значение на `1`
+Включить file picker Dolphin в Firefox:
+В about:config искать `widget.use-xdg-desktop-portal.file-picker`, изменить значение на `1`
 
-Для интеграции KDE MIME type системы, прокси и file-dialog, делаем символическую ссылку MIME базы:
+Для интеграции KDE MIME type системы, прокси и file-dialog, сделать символическую ссылку MIME базы:
 ```bash
 ln -s ~/.config/mimeapps.list ~/.local/share/applications/mimeapps.list
 ```

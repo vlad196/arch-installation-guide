@@ -21,7 +21,7 @@ paru -S bottles
 ```
 
 ##### 360 Content Manager
-**Добавляем доступ к необходимым каталогам**
+**Добавить доступ к необходимым каталогам**
 ```bash
 flatpak override com.usebottles.bottles --filesystem=/mnt/sdb/Xbox\ 360/Tools/
 ```

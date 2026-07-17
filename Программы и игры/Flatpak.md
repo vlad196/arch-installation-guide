@@ -3,12 +3,12 @@
 ```bash
 paru -S --needed flatpak
 ```
-**Добавляем репозиторий flathub:**
+**Добавить репозиторий flathub:**
 ```bash
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 ```
 
-**Устанавливаем мои приложения:**
+**Установить приложения:**
 ```bash
 sudo flatpak install flathub md.obsidian.Obsidian \
 org.telegram.desktop \
@@ -20,7 +20,7 @@ com.discordapp.Discord
 ```bash
 flatpak override --user --socket=wayland --env=OBSIDIAN_DISABLE_GPU=1 md.obsidian.Obsidian
 ```
->[!Note]
+>[!NOTE]
 >Если нужны ещё разрешения: [flathub/md.obsidian.Obsidian (github.com)](https://github.com/flathub/md.obsidian.Obsidian)
 
 **Настройка Discord**
@@ -29,7 +29,7 @@ flatpak override --user --socket=wayland --env=OBSIDIAN_DISABLE_GPU=1 md.obsidia
 ```bash
 flatpak override --user --socket=wayland com.discordapp.Discord
 ```
->[!Note]
+>[!NOTE]
 >Если нужны ещё разрешения: [flathub/com.discordapp.Discord (github.com)](https://github.com/flathub/com.discordapp.Discord)
 
 2-ой вариант: 
@@ -61,7 +61,7 @@ cp /var/lib/flatpak/app/com.discordapp.Discord/current/active/export/share/appli
 sed -i 's|Exec=.* com.visualstudio.code|Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=code --socket=wayland --file-forwarding com.visualstudio.code|g' ${HOME}/.local/share/applications/com.visualstudio.code.desktop && \
 sed -i 's|@@ %F @@| --enable-features=UseOzonePlatform --ozone-platform=wayland @@ %F @@|g' ${HOME}/.local/share/applications/com.visualstudio.code.desktop
 ```
->[!Note]
+>[!NOTE]
 >Источник: https://github.com/flathub/com.visualstudio.code/issues/471
 
 Добавляем [gnome-keyring по-умолчанию](https://code.visualstudio.com/docs/editor/settings-sync#_troubleshooting-keychain-issues), чтобы обойти [проблему](https://github.com/microsoft/vscode/issues/189672):
@@ -83,7 +83,7 @@ sed -i 's|@@ %F @@| --password-store="basic" @@ %F @@|g' ${HOME}/.local/share/ap
   }
 }
 ```
->[!Note]
+>[!NOTE]
 >Если нужны ещё разрешения: https://github.com/flathub/com.visualstudio.code
 >Информация о flatpak внутри самого vscode: 
 >==app/share/vscode/flatpak-warning.txt==

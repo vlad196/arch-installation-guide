@@ -3,13 +3,13 @@
 paru -S clamav clamtk
 ```
 
-**Закомментируем заблокированное зеркало и добавляем новое:**
+**Закомментировать заблокированное зеркало и добавить новое:**
 ```bash
 sudo bash -c "sed '/DatabaseMirror database.clamav.net/s/^/#/' -i /etc/clamav/freshclam.conf"  &&\
 sudo bash -c "sed '/DatabaseMirror /a DatabaseMirror https://pivotal-clamav-mirror.s3.amazonaws.com' -i /etc/clamav/freshclam.conf"
 ```
 
-**Включаем демон clamav:**
+**Включить демон clamav:**
 ```bash
 sudo systemctl enable --now clamav-daemon.service
 ```

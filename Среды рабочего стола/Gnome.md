@@ -13,7 +13,7 @@ sed '/# Default repositories/i\
 sudo -u vlad paru -Sy --needed gnome gnome-extra gnome-tweaks
 ```
 
-**Включаем оконный менеджер:**
+**Включить оконный менеджер:**
 ```bash
 systemctl enable gdm.service
 ```
@@ -21,7 +21,7 @@ systemctl enable gdm.service
 # Gnome настройка после перезагрузки
 ### Включение темы Adwaita для приложений QT в Flatpak.
 
-**Удостоверяемся, что установлены порталы kde:**
+**Удостовериться, что установлены порталы kde:**
 ```bash
 paru -S --asdep xdg-desktop-portal-kde
 ```
@@ -51,10 +51,10 @@ sudo ufw allow "KDE Connect"
 ```
 
 ### Интеграция Usbguard с gnome:
->[!Note]
+>[!NOTE]
 >Предполагается, что группа usbguard уже существует и пользователь уже там
 
-**Добавляем права на исполнение утилиты usbguard группе usbguard:**
+**Добавить права на исполнение утилиты usbguard группе usbguard:**
 
 ```bash
 sudo bash -c 'cat << _EOF_ > /etc/sudoers.d/usbguard-group
@@ -62,7 +62,7 @@ sudo bash -c 'cat << _EOF_ > /etc/sudoers.d/usbguard-group
 _EOF_'
 ```
 
-**Создаём polkit для группы usbguard в гноме:**
+**Создать polkit для группы usbguard в гноме:**
 ```bash
 sudo bash -c 'cat << _EOF_ >> /etc/polkit-1/rules.d/70-allow-usbguard.rules
 // Allow users in wheel group to communicate with USBGuard
@@ -82,12 +82,12 @@ polkit.addRule(function(action, subject) {
 _EOF_'
 ```
 
-**Включаем защиту при экране блокировки в гноме:**
+**Включить защиту при экране блокировки в гноме:**
 ```bash
 gsettings set org.gnome.desktop.privacy usb-protection true
 ```
->[!Info]
->Это не полная защита. Если хочеться полной блокировки всех usb, тогда необходим, например usbguard-notifier. Но мне хватает и защиты при выходе в экран блокировки и сам usbguard-notifier имеет какие-то проблемы в сборке из AUR
+>[!INFO]
+>Это не полная защита. Если требуется полная блокировка всех usb, тогда необходим, например usbguard-notifier. Но хватает и защиты при выходе в экран блокировки, и сам usbguard-notifier имеет какие-то проблемы в сборке из AUR
 >За дополнительной информацией: https://wiki.archlinux.org/title/USBGuard#Usage
 
 ### Указываем таким программам, как телеграмм файловый менеджер gnome:

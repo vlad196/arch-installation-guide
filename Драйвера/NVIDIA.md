@@ -7,24 +7,24 @@
 
 
 
-**Копируем нами используемый cmdline для основного ядра:**
+**Скопировать используемый cmdline для основного ядра:**
 ```bash
 cp /etc/kernel/cmdline /etc/kernel/cmdline-nvidia
 ```
-**В основном cmdline добавляем module_blacklist для модулей nvidia, чтобы не грузились:**
+**В основном cmdline добавить module_blacklist для модулей nvidia, чтобы не грузились:**
 ```bash
 sed -i -e 's/$/ module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm/' /etc/kernel/cmdline
 ```
-**В cmdline-nvidia добавляем module_blacklist для модуля nouveau, чтобы не грузился :**
+**В cmdline-nvidia добавить module_blacklist для модуля nouveau, чтобы не грузился:**
 ```bash
 sed -i -e 's/$/ module_blacklist=nouveau/' /etc/kernel/cmdline-nvidia
 ```
-**Копируем нами используемый mkinitcpio.conf:**
+**Скопировать используемый mkinitcpio.conf:**
 ```bash
 cp /etc/mkinitcpio.conf.d/mkinitcpio.conf /etc/mkinitcpio.conf.d/mkinitcpio-nvidia.conf
 ```
 
-**Меняем preset для основного ядра:**
+**Изменить preset для основного ядра:**
 ```bash
 cat << _EOF_ > /etc/mkinitcpio.d/$MAIN_KERNEL.preset
 # mkinitcpio preset file for the '$MAIN_KERNEL' package
@@ -50,18 +50,18 @@ nvidia_options="--cmdline /etc/kernel/cmdline-nvidia"
 _EOF_
 ```
 
-**Добавляем модули драйверов nvidia:**
+**Добавить модули драйверов nvidia:**
 ```bash
 sed -e 's/\(MODULES=(\)/\1nvidia nvidia_modeset nvidia_uvm nvidia_drm/' -i /etc/mkinitcpio.conf.d/mkinitcpio-nvidia.conf
 ```
-**Устанавливаем пакеты:**
+**Установить пакеты:**
 ```bash
 pacman -Sy --needed nvidia-dkms lib32-nvidia-utils
 ```
->[!Note]
+>[!NOTE]
 >nvidia-beta-dkms может ругаться на зависимости, если они тоже были явно установлены, поэтому вместо nvidia-beta-dkms nvidia-utils-beta и nvidia-settings-beta можно просто nvidia-beta-dkms
 
->[!Note]
+>[!NOTE]
 >Если стоит cachyos репозиторий и его ядро, ставим одноимённый бинарник драйвера:
 >```bash
 >pacman -Sy ${MAIN_KERNEL}-nvidia lib32-nvidia-utils libva-mesa-driver
@@ -96,10 +96,10 @@ ln -s /dev/null /etc/systemd/system/systemd-hybrid-sleep.service.d/10-nvidia-no-
 и т.п.
 Всё расписано в самом конфиге, либо же, можно посмотреть на самом гитхабе выше.
 
-Закомментируемы некоторые опции, т.к. лично у меня они либо не нужны, либо не поддерживаются, либо вовсе влекут за собой проблемы.
+Некоторые опции закомментированы, т.к. они либо не нужны, либо не поддерживаются, либо влекут за собой проблемы.
 Закомментированы следующие:
-- NVreg_EnableResizableBar т.к. моё устройство не поддерживает resizable bar
-**Добавляем в modprobe.d:**
+- NVreg_EnableResizableBar т.к. устройство не поддерживает resizable bar
+**Добавить в modprobe.d:**
 
 ```bash
 cat << _EOF_ > /etc/modprobe.d/nvidia-tweaks.conf
@@ -157,12 +157,12 @@ options nvidia NVreg_DynamicPowerManagement=0x02
 # This options unlock new nvidia framebuffer
 _EOF_
 ```
-**Генерируем initramfs:**
+**Сгенерировать initramfs:**
 ```bash
 mkinitcpio -P
 ```
 
-**Добавляем юнит для маскирования юнитов от nvidia, когда nouveau запущен**
+**Добавить юнит для маскирования юнитов от nvidia, когда nouveau запущен**
 ```bash
 cat << _EOF_ > /etc/systemd/system/mask-nvidia.service
 [Unit]
@@ -181,7 +181,7 @@ WantedBy=multi-user.target
 _EOF_
 ```
 
-**Добавляем юнит для снятия маски юнитов nvidia, если сейчас загружен проприетарный драйвер и до этого они были выключены:**
+**Добавить юнит для снятия маски юнитов nvidia, если сейчас загружен проприетарный драйвер и до этого они были выключены:**
 ```bash
 cat << _EOF_ > /etc/systemd/system/unmask-nvidia.service
 [Unit]
@@ -199,7 +199,7 @@ ExecStart=/usr/bin/systemctl unmask nvidia-suspend.service nvidia-hibernate.serv
 WantedBy=multi-user.target
 _EOF_
 ```
-**Добавляем скрипт в /etc/profile.d/ для переназначения GL и Mesa библиотек в зависимости от загруженного драйвера**
+**Добавить скрипт в /etc/profile.d/ для переназначения GL и Mesa библиотек в зависимости от загруженного драйвера**
 ```bash
 cat << _EOF_ > /etc/profile.d/gpu_env_switcher.sh
 # Common settings
@@ -235,7 +235,7 @@ _EOF_
 systemctl enable mask-nvidia.service unmask-nvidia.service
 ```
 
-**Добавляем евенты для включения/выключения управления питания во время работы**
+**Добавить евенты для включения/выключения управления питания во время работы**
 
 ```bash
 cat << _EOF_ > /etc/udev/rules.d/71-nvidia.rules

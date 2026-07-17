@@ -6,7 +6,7 @@ mkdir -p /mnt/sdb/Yandex.Disk
 ```bash
 paru -S yandex-disk
 ```
-**Запускаем установку и следуем инструкции:**
+**Запустить установку и следуем инструкции:**
 ```bash
 yandex-disk setup
 ```

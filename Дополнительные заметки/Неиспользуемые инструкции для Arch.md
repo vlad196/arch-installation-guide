@@ -14,7 +14,7 @@ sed '/# Default repositories/i\
 paru -S acct
 ```
 
->[!Info]
+>[!INFO]
 >За дополнительной информацией:  https://ru.linux-console.net/?p=2721&ysclid=lhjmit9prt310563175#gsc.tab=0
 
 ### sysstat
@@ -38,7 +38,7 @@ sudo aide -i
 ```
 
 ### Bash
->[!Info]
+>[!INFO]
 Oh-my-bash затирает весь bashrc, поэтому делаем бэкап, если там что-то важное
 
 ```bash
@@ -193,7 +193,7 @@ sudo clevis luks unbind -d /dev/nvme0n1p2 -s 1
 echo "options lpj=3600036 raid=noautodetect rootfstype=f2fs" >> \
 /etc/kernel/cmdline
 ```
->[!Info]
+>[!INFO]
 >**lpj=3600036** - уникальный параметр для каждой системы. Его значение автоматически определяется во время загрузки, что довольно трудоемко, поэтому лучше задать вручную. Определить ваше значение для lpj можно через следующую команду: `sudo dmesg | grep "lpj="`
 >**raid=noautodetect** - отключает проверку на RAID во время загрузки. Если вы его используете - **НЕ** прописывайте данный параметр.
 >**rootfstype=f2fs** - здесь указываем название файловой системы в которой у вас отформатирован корень.
@@ -255,5 +255,5 @@ DisplayServer=wayland
 CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1 --inputmethod qtvirtualkeyboard
 _EOF_
 ```
->[!Info]
+>[!INFO]
 > Режим wayland в SDDM слишком нестабильный.

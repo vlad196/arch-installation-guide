@@ -4,7 +4,7 @@
 ```
 > [!INFO]
 Внимание: os-prober в плане безопасности специально отключено в grub (В /etc/default/grub написано почему изначально os_prober отключён: "Probing for other operating systems is disabled for security reasons. ")
-Поэтому просто самостоятельно добавляем windows в /etc/grub.d/, просто беря за основу саму записалось из os-prober
+Поэтому просто самостоятельно добавить windows в /etc/grub.d/, взяв за основу саму запись из os-prober
 
 **Windows bootloader:**
 ```bash
@@ -26,7 +26,7 @@ _EOF_
  && \
 chmod 755 /etc/grub.d/31_windows
 ```
->[!Info]
+>[!INFO]
 >B4DD-4624 -- это UUID раздела где находиться загрузчик windows.
 >Далее для linux это буде раздел с EFI контейнерами
 
@@ -100,7 +100,7 @@ chmod 755 /etc/grub.d/12_linux-lts
 mkdir /etc/grub.d/grub_backup && \
 mv /etc/grub.d/10_linux /etc/grub.d/20_linux_xen /etc/grub.d/grub_backup
 ```
-**Устанавливаем grub:**
+**Установить grub:**
 ```bash
 grub-install --efi-directory=/efi --boot-directory=/efi --bootloader-id=GRUB --modules="tpm" --disable-shim-lock --debug
 ```
@@ -108,19 +108,19 @@ grub-install --efi-directory=/efi --boot-directory=/efi --bootloader-id=GRUB --m
  ```bash
 grub-mkconfig -o /efi/grub/grub.cfg 
 ```
-**Подписываем файлы:**
+**Подписать файлы:**
 ```bash
 sbctl sign -s /efi/EFI/BOOT/BOOTX64.EFI && sudo sbctl sign -s /efi/EFI/GRUB/grubx64.efi 
 ```
 #### Тема:
-**Скачиваем тему distro-grub-themes\\asrock и заходим в каталог и разархивируем:**
+**Скачать тему distro-grub-themes\\asrock и заходим в каталог и разархивируем:**
 ```bash
 cd /home/vlad/bin && \
 wget https://github.com/AdisonCavani/distro-grub-themes/raw/master/themes/asrock.tar && \
 mkdir ./asrock && \
 tar -C /home/vlad/bin/asrock -xvf /home/vlad/bin/asrock.tar
 ```
-**Копируем в папку efi и редактируем настройки grub:**
+**Скопировать в папку efi и отредактировать настройки grub:**
 ```bash
 cp -r /home/vlad/bin/asrock /efi/grub/themes/ && \
 sed '/GRUB_THEME/s/^#//' -i /etc/default/grub && \

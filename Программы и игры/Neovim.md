@@ -2,7 +2,7 @@
 ```bash
 paru -S --needed neovim npm ripgrep lazygit wl-clipboard tree-sitter tree-sitter-markdown tree-sitter-python
 ```
->[!Info]
+>[!INFO]
 >rigrep - инструмент, который ищет файлы по описанным патернам
 >lazygit - утилита для работы с git
 >wl-clipboard - утилита для передачи в буфер-обмена

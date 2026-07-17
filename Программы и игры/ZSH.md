@@ -19,7 +19,7 @@ echo 'source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme' >>~/.zs
 ```
 zsh
 ```
-**Сменяем дефолтный Shell на zsh:**
+**Сменить дефолтный Shell на zsh:**
 ```bash
 chsh -s /bin/zsh
 ```
