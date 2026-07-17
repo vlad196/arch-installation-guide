@@ -109,18 +109,18 @@ filesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;
 _EOF_
 ```
 ### Настройка ufw для kdeconnect:
-Создание службы:
+Создание правила:
 ```bash
-cat << _EOF_ > /etc/ufw/applications.d/kde-connect
+cat << _EOF_ > /etc/ufw/applications.d/ufw-kde-connect
 [KDE Connect]
-title= KDE-Connect
-description=KDE Connect server
+title= KDE Connect
+description=KDE Connect makes your phone and computer work better together
 ports=1714:1764/tcp|1714:1764/udp
 _EOF_
 ```
-Запуск службы:
+Разрешение правила:
 ```bash
-sudo ufw enable "KDE Connect"
+sudo ufw allow "KDE Connect"
 ```
 
 ### Оптимизация Firefox

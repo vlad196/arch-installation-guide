@@ -1060,10 +1060,30 @@ paru -S --needed ufw
 ```bash
 sudo ufw default deny && \
 sudo ufw allow ssh && \
-sudo ufw allow Bonjour && \
-sudo ufw allow LLMNR && \
+sudo ufw allow Bonjour
+```
+
+**Разрешение LLMNR:**
+
+```bash
+sudo ufw allow LLMNR
+```
+
+**Разрешение ReadyMedia:**
+Создание правила:
+```bash
+cat << _EOF_ > /etc/ufw/applications.d/ufw-readymedia
+[ReadyMedia]
+title=Ready Media
+description=Allow DLNA
+ports=8200/tcp|1900/udp
+_EOF_
+```
+Разрешение правила:
+```bash
 sudo ufw allow ReadyMedia
 ```
+
 **Включение ufw:**
 ```bash
 sudo ufw enable && \
