@@ -1,6 +1,6 @@
 ### Установка:
 ```bash
-runuser -u vlad paru -Sy --needed plasma-meta kde-{graphics,system,utilities,multimedia,network,pim,sdk}-meta sddm power-profiles-daemon kde-cdemu-manager  xdg-desktop-portal-gtk
+runuser -u vlad paru -Sy --needed plasma-meta kde-{graphics,system,utilities,multimedia,network,pim,sdk}-meta power-profiles-daemon kde-cdemu-manager  xdg-desktop-portal-gtk
 ```
 
 ```bash
@@ -12,9 +12,11 @@ runuser -u vlad paru -S --asdep --needed {flatpak,plymouth}-kcm cracklib galera 
 
 **Включить экранный менеджер:**
 ```bash
-mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql && \\
-sudo systemctl enable sddm.service
+systemctl enable plasmalogin.service
 ```
+>[!NOTE]
+> На данный момент SDDM ушёл на второй план у KDE Plasma и сейчас рекомендуется использовать plasma-login
+
 Включаем power-profiles-daemon для powerdevil:
 ```bash
 sudo systemctl enable power-profiles-daemon.service
@@ -23,12 +25,6 @@ sudo systemctl enable power-profiles-daemon.service
 
 ```bash
 sensors-detect
-```
-
-#### sddm через wayland
-```bash
-mkdir -p /etc/sddm.conf.d && \
-cp /usr/share/sddm/scripts/wayland-session /etc/sddm.conf.d/wayland-sesstion.conf
 ```
 
 #### Для плавного перехода plymouth, нужно прописать следующее:
