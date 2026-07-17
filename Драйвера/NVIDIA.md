@@ -215,7 +215,8 @@ if [[ -d /proc/driver/nvidia ]]; then
            DXVK_NVAPI_DRS_NGX_DLSS_FG_OVERRIDE=on \
            DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
            DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
-           WEBKIT_DISABLE_DMABUF_RENDERER=1
+           WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+           __GL_SHADER_DISK_CACHE_SIZE=12000000000
 else
     # Nouveau
     export __GLX_VENDOR_LIBRARY_FILENAMES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
