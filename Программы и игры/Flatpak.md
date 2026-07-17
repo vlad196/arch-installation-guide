@@ -32,7 +32,7 @@ flatpak override --user --socket=wayland com.discordapp.Discord
 >[!NOTE]
 >Если нужны ещё разрешения: [flathub/com.discordapp.Discord (github.com)](https://github.com/flathub/com.discordapp.Discord)
 
-2-ой вариант: 
+2-ой вариант:
 1.Копируем ярлык и модифицируем его:
 ```bash
 cp /var/lib/flatpak/app/com.discordapp.Discord/current/active/export/share/applications/com.discordapp.Discord.desktop ${HOME}/.local/share/applications/
@@ -50,7 +50,7 @@ cat << _EOF_ > "$HOME/.var/app/com.microsoft.Edge/config/edge-flags.conf"
 --enable-features=UseOzonePlatform
 _EOF_
 ```
-**Настройка VSCode:** 
+**Настройка VSCode:**
 Добавляем  wayland:
 1.Копируем ярлык и модифицируем его:
 ```bash
@@ -85,6 +85,6 @@ sed -i 's|@@ %F @@| --password-store="basic" @@ %F @@|g' ${HOME}/.local/share/ap
 ```
 >[!NOTE]
 >Если нужны ещё разрешения: https://github.com/flathub/com.visualstudio.code
->Информация о flatpak внутри самого vscode: 
+>Информация о flatpak внутри самого vscode:
 >==app/share/vscode/flatpak-warning.txt==
 

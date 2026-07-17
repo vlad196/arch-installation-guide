@@ -6,7 +6,6 @@
 >```
 
 
-
 **Скопировать используемый cmdline для основного ядра:**
 ```bash
 cp /etc/kernel/cmdline /etc/kernel/cmdline-nvidia

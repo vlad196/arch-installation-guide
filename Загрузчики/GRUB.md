@@ -106,11 +106,11 @@ grub-install --efi-directory=/efi --boot-directory=/efi --bootloader-id=GRUB --m
 ```
  Генерируем grub:
  ```bash
-grub-mkconfig -o /efi/grub/grub.cfg 
+grub-mkconfig -o /efi/grub/grub.cfg
 ```
 **Подписать файлы:**
 ```bash
-sbctl sign -s /efi/EFI/BOOT/BOOTX64.EFI && sudo sbctl sign -s /efi/EFI/GRUB/grubx64.efi 
+sbctl sign -s /efi/EFI/BOOT/BOOTX64.EFI && sudo sbctl sign -s /efi/EFI/GRUB/grubx64.efi
 ```
 #### Тема:
 **Скачать тему distro-grub-themes\\asrock и заходим в каталог и разархивируем:**

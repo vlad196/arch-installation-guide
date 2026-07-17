@@ -6,7 +6,7 @@
 **Подписать systemd-boot файл:**
 ```bash
 sbctl sign -s /usr/lib/systemd/boot/efi/systemd-bootx64.efi &&\
-sbctl sign -s /efi/EFI/systemd/systemd-bootx64.efi 
+sbctl sign -s /efi/EFI/systemd/systemd-bootx64.efi
 ```
 #### Конфигурируем systemd-boot:
 >[!NOTE]

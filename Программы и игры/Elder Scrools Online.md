@@ -2,7 +2,7 @@
 ```bash
 gamemoderun PROTON_SET_GAME_DRIVE=1 %command%
 ```
-Качаем из Steam 
+Качаем из Steam
 >[!NOTE]
 Если при запуске только маленькое окошко, то это трей, можно оттуда вызвать лаунчер)
 
@@ -11,7 +11,7 @@ gamemoderun PROTON_SET_GAME_DRIVE=1 %command%
 ```bash
 flatpak install gg.minion.Minion
 ```
-#### Плагин: TTC 
-https://esoui.com/downloads/info3249-LinuxTamrielTradeCenter.html 
+#### Плагин: TTC
+https://esoui.com/downloads/info3249-LinuxTamrielTradeCenter.html
 Вместо Downloads заменить на любую другую удобную папку
 harvest map data запускать через sh

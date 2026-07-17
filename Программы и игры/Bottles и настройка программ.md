@@ -2,7 +2,7 @@
 **Установка через flatpak:**
 
 ```bash
-flatpak install flathub com.usebottles.bottles      
+flatpak install flathub com.usebottles.bottles
 ```
 
 #### Доступ к префиксам steam
