@@ -1061,7 +1061,8 @@ paru -S --needed ufw
 sudo ufw default deny && \
 sudo ufw allow ssh && \
 sudo ufw allow Bonjour && \
-sudo ufw allow LLMNR
+sudo ufw allow LLMNR && \
+sudo ufw allow ReadyMedia
 ```
 **Включение ufw:**
 ```bash
