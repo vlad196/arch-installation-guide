@@ -1,4 +1,4 @@
-**Установка:**
+**Установить:**
 ```bash
 paru -S --needed openrgb i2c-tools
 ```

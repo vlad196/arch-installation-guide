@@ -3,11 +3,11 @@
 ### Машина-настройщик -- машина, через которую устанавливают систему по ssh
 
 # Часть 0. Настройка UEFI
-**1) Если решено настроить заново и нет уже готовых ключей для подписи, то убедиться, что Secure-boot сброшен и ключи пусты (не вернувшиеся в дефолтное состояние, а именно пустые)**
+1. Убедиться, что Secure-boot сброшен и ключи пусты (не вернувшиеся в дефолтное состояние, а именно пустые)
 
-**2) Проверить, что для не подписанного arch iso отключён Secure-boot**
+2. Проверить, что для не подписанного arch iso отключён Secure-boot
 
-**3) Проверить, что TPM включён**
+3. Проверить, что TPM включён
 
 # Часть 1. Настройка ssh
 
@@ -95,11 +95,11 @@ export ROOT=/dev/mapper/root \
 SWAP=/dev/mapper/swap
 ```
 ## Создание файловых систем в томах:
-**Создание файловой системы swap:**
+**Создать файловую систему swap:**
 ```bash
 mkswap -L swap $SWAP
 ```
-**Создание файловой системы f2fs:**
+**Создать файловую систему f2fs:**
 ```bash
 mkfs.f2fs -l "Arch Linux" -O extra_attr,inode_checksum,sb_checksum,compression  $ROOT
 ```
@@ -135,13 +135,13 @@ mount --mkdir -o uid=0,gid=0,fmask=0137,dmask=0027  /dev/nvme0n1p1 /mnt/efi
 >! Random seed file '/boot/loader/random-seed' is world accessible, which is a security hole! !
 >```
 
-**Мой дополнительный диск:**
+**Подключить дополнительный диск:**
 ```bash
 mount --mkdir /dev/sdb /mnt/mnt/sdb
 ```
 # Часть 3. Установка до подмены корневого раздела:
 
-**Подбор зеркал:**
+**Обновить зеркала:**
 Зачастую, стандартный подбор зеркал является неоптимальным. Поэтому с помощью reflector зеркала отсортируем по скорости и типу и сохраним их
 ```bash
 reflector --verbose -l 5 -p https --sort rate --save /etc/pacman.d/mirrorlist
@@ -150,36 +150,36 @@ reflector --verbose -l 5 -p https --sort rate --save /etc/pacman.d/mirrorlist
 ```bash
 pacstrap -K /mnt base base-devel git vi neovim mkinitcpio reflector
 ```
-**Генерирование FSTAB:**
+**Сгенерировать fstab:**
 ```bash
 genfstab -U /mnt > /mnt/etc/fstab
 ```
-**Переход в CHROOT:**
+**Перейти в chroot:**
 ```bash
 arch-chroot /mnt
 ```
 # Часть 4. Настройка в подменённом корневом разделе:
 ### Установка времени:
-**Установка своего часового пояса:**
+**Установить часовой пояс:**
 ```bash
 ln -sf /usr/share/zoneinfo/Europe/Kaliningrad /etc/localtime
 ```
 >[!NOTE]
 >Здесь выбрать собственный часовой пояс
-**Синхронизация:**
+**Синхронизировать:**
 ```bash
 hwclock --systohc
 ```
 ### Установка локалей:
-**Установка eng локали:**
+**Включить en локаль:**
 ```bash
 sed '/en_US.UTF-8 UTF-8/s/^#//' -i /etc/locale.gen
 ```
-**Установка ru локали:**
+**Включить ru локаль:**
 ```bash
 sed '/ru_RU.UTF-8 UTF-8/s/^#//' -i /etc/locale.gen
 ```
-**Генерация:**
+**Сгенерировать:**
 ```bash
 locale-gen
 ```
@@ -187,7 +187,7 @@ locale-gen
 ```bash
 echo LANG=ru_RU.UTF-8 >> /etc/locale.conf
 ```
-**Установка шрифтов**
+**Установить шрифты:**
 ```bash
 cat << _EOF_ > /etc/vconsole.conf
 KEYMAP=ruwin_alt_sh-UTF-8
@@ -204,7 +204,7 @@ echo "ArchLinux" >> /etc/hostname
 ```
 
 ### Создание пользователя:
-**Создание пароля для root:**
+**Создать пароль для root:**
 ```bash
 passwd
 ```
@@ -216,7 +216,7 @@ useradd -mG wheel vlad
 ```bash
 cp /etc/sudoers /etc/sudoers.backup
 ```
-**Отредактировать сам sudoers:**
+**Отредактировать sudoers:**
 ```bash
 sed '/\%wheel ALL=(ALL:ALL) ALL/s/^# //' -i /etc/sudoers
 ```
@@ -224,7 +224,7 @@ sed '/\%wheel ALL=(ALL:ALL) ALL/s/^# //' -i /etc/sudoers
 ```bash
 visudo -c /etc/sudoers
 ```
-**Если всё хорошо, то удаляем бэкап:**
+**Удалить резервную копию:**
 ```bash
 rm /etc/sudoers.backup
 ```
@@ -266,7 +266,7 @@ sed '/\[bin\]/s/^#//' -i /etc/paru.conf && \
 sed '/FileManager/s/^#//' -i /etc/paru.conf && \
 sed '/FileManager/s/vifm$/nvim/' -i /etc/paru.conf
 ```
-**Заставляем paru держать таймер истечения действия пароля до полного выполнения работы:**
+**Настроить SudoLoop в paru:**
 ```bash
 sed '/SudoLoop/s/^#//' -i /etc/paru.conf
 ```
@@ -279,7 +279,7 @@ sed '/SudoLoop/s/^#//' -i /etc/paru.conf
 ```bash
 cp /etc/pacman.conf /etc/pacman.conf.backup
 ```
-**В /etc/pacman.conf раcкомментируем multilib и добавояем комментарий:**
+**Раскомментировать multilib в pacman.conf:**
 ```bash
 sed '/\[multilib\]/{s/^#//;n;s/^#//;}' -i /etc/pacman.conf && \
 sed '/\[core-testing\]/i\
@@ -293,7 +293,7 @@ sed '/ParallelDownloads =/s/^#//' -i /etc/pacman.conf && \
 sed '/Color/s/^#//' -i /etc/pacman.conf
 ```
 
-**Добавить репозитории которые Вам нужны:**
+**Добавить репозитории:**
 Объявление через комментарий о участке со своими репозиториями
 ```bash
 sed -i "/# after the header, and they will be used before the default mirrors./{
@@ -348,7 +348,7 @@ reflector --verbose -l 5 -p https --sort rate --save /etc/pacman.d/mirrorlist
 runuser -u vlad paru -Sy archlinux-keyring && runuser -u vlad paru -Su
 ```
 ### Добавление пакетов:
-**Скачать необходимые пакеты. Микрокод, f2fs пакеты, менеджер сети, менеджер efiboot, lvm2 и дополнительные шрифты:**
+**Установить микрокод, f2fs, сеть:**
 ```bash
 runuser -u vlad paru -S --needed wget man f2fs-tools amd-ucode \
 efibootmgr networkmanager bluez pipewire  \
@@ -372,47 +372,47 @@ runuser -u vlad paru -S --asdeps --needed bat devtools lib32-dbus pipewire-pulse
 >```
 > Проблем от отсутствия поддержки плагинов не замечено, поэтому настройка необязательна.
 
-**Включить экспериментальные функции bluetooth, чтобы не было предупреждений в journald:**
+**Включить экспериментальные функции bluetooth:**
 ```bash
 sed '/Enables D-Bus experimental interfaces/{n;n;s/^#//;s/false/true/;}' -i /etc/bluetooth/main.conf
 sed '/Enables D-Bus testing interfaces/{n;n;s/^#//;s/false/true/;}' -i /etc/bluetooth/main.conf
 sed '/KernelExperimental/{s/^#//;s/false/true/;}' -i /etc/bluetooth/main.conf
 ```
-**Включить юниты менеджера сети и bluetooth:**
+**Включить службы сети и bluetooth:**
 ```bash
 systemctl enable NetworkManager.service && \
 systemctl enable bluetooth.service
 ```
 ### Ananicy CPP и готовые правила
-Установка:
+**Установить:**
 ```bash
 runuser -u vlad paru -S --needed ananicy-cpp cachyos-ananicy-rules
 ```
-Запуск:
+**Запустить:**
 ```bash
 systemctl enable ananicy-cpp.service
 ```
 
 ### systemd-oomd
-Запуск:
+**Запустить:**
 ```bash
 systemctl enable systemd-oomd.service
 ```
 ### irqbalance
-Установка:
+**Установить:**
 ```bash
 runuser -u vlad paru -S irqbalance
 ```
-Запуск:
+**Запустить:**
 ```bash
 systemctl enable irqbalance.service
 ```
 ### ccache
-Установка:
+**Установить:**
 ```bash
 runuser -u vlad paru -S ccache
 ```
-Отредактировать makepkg.conf:
+**Отредактировать makepkg.conf:**
 ```bash
 runuser -u vlad bash -c 'cat << _EOF_ >> /home/vlad/.makepkg.conf
 BUILDENV=(!distcc color ccache check !sign)
@@ -537,10 +537,13 @@ sbctl status
 ```bash
 sbctl create-keys
 ```
-**Создать свои ключи и добавить ключи Microsoft (для поддержки windows и вшитых устройств у некоторых материнок):**
+**Добавить ключи Microsoft:**
 ```bash
 sbctl enroll-keys --microsoft
 ```
+>[!NOTE]
+>Ключи Microsoft добавляются для поддержки загрузки Windows и встроенных устройств UEFI на некоторых материнских платах.
+
 >[!NOTE]
 >Если secure boot не очищенный, UEFI не даст накатить ключи. Если до этого Secure boot был забыт, можно пока пропустить этот шаг. При перезагрузке удалить ключи и уже потом накатывать
 ## Ядра:
@@ -552,7 +555,7 @@ cat << _EOF_ > /etc/kernel/cmdline
 options page_alloc.shuffle=1 root=$ROOT rootflags=atgc resume=$SWAP rw
 _EOF_
 ```
-**Добавим опции для fallback (В итоге, он как запасной имеет минимальные для загрузки параметры, например будет в дальнейшем без plymouth параметров):**
+**Добавить опции для fallback ядра:**
 ```bash
 cat << _EOF_ > /etc/kernel/cmdline-base
 options page_alloc.shuffle=1 root=$ROOT rootflags=atgc rw
@@ -659,7 +662,7 @@ sbctl sign -s /efi/EFI/Boot/bootx64.efi
 
 ## UEFI приложения:
 ### memtest86:
-**Установка:**
+**Установить:**
 ```bash
 runuser -u vlad paru -S memtest86-efi
 ```
@@ -692,7 +695,7 @@ Depends = sbctl
 _EOF_
 ```
 ### fwupd:
-**Установка:**
+**Установить:**
 ```bash
 runuser -u vlad paru -S --needed fwupd
 ```
@@ -764,7 +767,7 @@ _EOF_
 >[!Что он делает:]
 >Avahi provides local hostname resolution using a "hostname.local" naming scheme.
 
-**Установка:**
+**Установить:**
 ```bash
 runuser -u vlad paru -S --needed avahi nss-mdns
 ```
@@ -867,7 +870,7 @@ sed '/write-cache/s/^#//' -i /etc/apparmor/parser.conf
 ## XDG-USER-DIRS
 Множество программ используют спецификацию XDG, и для таких программ, как файловый менеджер можно прямо указать расположение типовых каталогов (изображения,  документы и т.п.) Это неплохая альтернатива мягким ссылкам
 
-**Установка:**
+**Установить:**
 ```bash
 runuser -u vlad paru -S --needed xdg-user-dirs
 ```
@@ -1000,12 +1003,12 @@ pgrep -ax aa-notify
 ```bash
 paru -S --needed tpm2-tss tpm2-tools
 ```
-**Проверить распознаёт ли linux tpm модуль(Если при загрузке системы появляется ошибка tpm, то ничего страшного):**
+**Проверить распознавание TPM:**
 ```bash
 test -c /dev/tpm0 && echo OK || echo FAIL
 ```
 > [!NOTE]
-**Если нет, то проверить включён ли TPM модуль в материнке:**
+**Проверить включён ли TPM в UEFI:**
 
 **Создать копию заголовка (Её лучше сразу на какую-то флешку перекинуть):**
 ```bash
@@ -1014,18 +1017,18 @@ sudo cryptsetup luksHeaderBackup /dev/nvme0n1p3 --header-backup-file /mnt/sdb/he
 %%
 !!! Проверить просто sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 . Должно теперь работать без указания устройства
 %%
-**Привязать luks к systemd-cryptenroll и внедрить в tpm ключ:**
+**Привязать LUKS к TPM:**
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 /dev/nvme0n1p2
 ```
 ```bash
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0+7 /dev/nvme0n1p3
 ```
-**Проверить всё ли записалось:**
+**Проверить запись ключа:**
 ```bash
 sudo cryptsetup luksDump /dev/nvme0n1p3
 ```
-**Обновить ядра и подписать их:**
+**Обновить ядра:**
 ```bash
 sudo mkinitcpio -P
 ```
@@ -1052,7 +1055,7 @@ _EOF_'
 >Для тайловых оконных менеджеров логичней использовать переменные внутри конфигов эти файлов
 
 ## Брандмауер:
-**Установка:**
+**Установить:**
 ```bash
 paru -S --needed ufw
 ```

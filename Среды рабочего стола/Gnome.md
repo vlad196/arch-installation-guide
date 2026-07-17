@@ -7,7 +7,7 @@ sed '/# Default repositories/i\
 ' -i /etc/pacman.conf
 ```
 
-**Установка:**
+**Установить:**
 
 ```bash
 runuser -u vlad paru -Sy --needed gnome gnome-extra gnome-tweaks

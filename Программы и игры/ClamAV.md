@@ -1,4 +1,4 @@
-**Установка clamav и clamtk:**
+**Установить ClamAV и ClamTk:**
 ```bash
 paru -S clamav clamtk
 ```
@@ -9,7 +9,7 @@ sudo bash -c "sed '/DatabaseMirror database.clamav.net/s/^/#/' -i /etc/clamav/fr
 sudo bash -c "sed '/DatabaseMirror /a DatabaseMirror https://pivotal-clamav-mirror.s3.amazonaws.com' -i /etc/clamav/freshclam.conf"
 ```
 
-**Включить демон clamav:**
+**Включить службу clamav:**
 ```bash
 sudo systemctl enable --now clamav-daemon.service
 ```

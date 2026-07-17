@@ -120,7 +120,7 @@ wget https://github.com/AdisonCavani/distro-grub-themes/raw/master/themes/asrock
 mkdir ./asrock && \
 tar -C /home/vlad/bin/asrock -xvf /home/vlad/bin/asrock.tar
 ```
-**Скопировать в папку efi и отредактировать настройки grub:**
+**Установить тему GRUB:**
 ```bash
 cp -r /home/vlad/bin/asrock /efi/grub/themes/ && \
 sed '/GRUB_THEME/s/^#//' -i /etc/default/grub && \

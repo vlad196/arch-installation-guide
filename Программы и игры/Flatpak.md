@@ -1,5 +1,5 @@
 ### Flatpak
-**Установка:**
+**Установить:**
 ```bash
 paru -S --needed flatpak
 ```
@@ -15,7 +15,7 @@ org.telegram.desktop \
 com.discordapp.Discord
 ```
 
-**Настройка Obsidian**
+**Настроить Obsidian:**
 Добавляем wayland режим:
 ```bash
 flatpak override --user --socket=wayland --env=OBSIDIAN_DISABLE_GPU=1 md.obsidian.Obsidian
@@ -23,7 +23,7 @@ flatpak override --user --socket=wayland --env=OBSIDIAN_DISABLE_GPU=1 md.obsidia
 >[!NOTE]
 >Если нужны ещё разрешения: [flathub/md.obsidian.Obsidian (github.com)](https://github.com/flathub/md.obsidian.Obsidian)
 
-**Настройка Discord**
+**Настроить Discord:**
 Добавляем wayland режим:
 1-ый вариант, который указан, но который не работает:
 ```bash
@@ -42,7 +42,7 @@ cp /var/lib/flatpak/app/com.discordapp.Discord/current/active/export/share/appli
 sed -i 's/\(Exec=.*\)/\1 --enable-features=UseOzonePlatform --ozone-platform=wayland/' ${HOME}/.local/share/applications/com.discordapp.Discord.desktop
 ```
 
-**Настройка Microsoft Edge:**
+**Настроить Microsoft Edge:**
 Добавляем wayland режим:
 ```bash
 cat << _EOF_ > "$HOME/.var/app/com.microsoft.Edge/config/edge-flags.conf"
@@ -50,7 +50,7 @@ cat << _EOF_ > "$HOME/.var/app/com.microsoft.Edge/config/edge-flags.conf"
 --enable-features=UseOzonePlatform
 _EOF_
 ```
-**Настройка VSCode:**
+**Настроить VSCode:**
 Добавляем  wayland:
 1.Копируем ярлык и модифицируем его:
 ```bash

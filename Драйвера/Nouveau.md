@@ -6,7 +6,7 @@ Nouveau в очень активной разработке, поэтому че
 >[!WARNING]
 >Перед установкой закомментировать mesa-git репозиторий, если он есть
 ##### **Mesa:**
- **Установка vulkan-nouveau:**
+ **Установить vulkan-nouveau:**
 ```bash
 runuser -u vlad paru -S --needed lib32-vulkan-nouveau vulkan-nouveau
 ```
@@ -14,7 +14,7 @@ runuser -u vlad paru -S --needed lib32-vulkan-nouveau vulkan-nouveau
 ```bash
 runuser -u vlad paru -S --asdep --needed vulkan-mesa-layers lib32-vulkan-mesa-layers
 ```
- **Установка Open-source VDPAU drivers:**
+ **Установить VDPAU драйверы:**
 ```bash
 runuser -u vlad paru -S --needed mesa-vdpau lib32-mesa-vdpau
 ```

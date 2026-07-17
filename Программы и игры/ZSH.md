@@ -1,9 +1,9 @@
 ### ZSH
-**Установка:**
+**Установить:**
 ```bash
 paru -S zsh zsh-completions awesome-terminal-fonts
 ```
-**Установка oh-my-zsh:**
+**Установить oh-my-zsh:**
 ```bash
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ```

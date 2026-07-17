@@ -1,4 +1,4 @@
-### Утановка Samba
+### Установка Samba
 ```bash
 sudo pacman -S samba
 ```

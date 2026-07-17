@@ -6,19 +6,19 @@
 >```
 
 
-**Скопировать используемый cmdline для основного ядра:**
+**Скопировать cmdline для основного ядра:**
 ```bash
 cp /etc/kernel/cmdline /etc/kernel/cmdline-nvidia
 ```
-**В основном cmdline добавить module_blacklist для модулей nvidia, чтобы не грузились:**
+**Добавить module_blacklist для nvidia:**
 ```bash
 sed -i -e 's/$/ module_blacklist=nvidia,nvidia_modeset,nvidia_uvm,nvidia_drm/' /etc/kernel/cmdline
 ```
-**В cmdline-nvidia добавить module_blacklist для модуля nouveau, чтобы не грузился:**
+**Добавить module_blacklist для nouveau:**
 ```bash
 sed -i -e 's/$/ module_blacklist=nouveau/' /etc/kernel/cmdline-nvidia
 ```
-**Скопировать используемый mkinitcpio.conf:**
+**Скопировать mkinitcpio.conf:**
 ```bash
 cp /etc/mkinitcpio.conf.d/mkinitcpio.conf /etc/mkinitcpio.conf.d/mkinitcpio-nvidia.conf
 ```
@@ -49,7 +49,7 @@ nvidia_options="--cmdline /etc/kernel/cmdline-nvidia"
 _EOF_
 ```
 
-**Добавить модули драйверов nvidia:**
+**Добавить модули NVIDIA в mkinitcpio:**
 ```bash
 sed -e 's/\(MODULES=(\)/\1nvidia nvidia_modeset nvidia_uvm nvidia_drm/' -i /etc/mkinitcpio.conf.d/mkinitcpio-nvidia.conf
 ```
@@ -227,7 +227,7 @@ fi
 _EOF_
 ```
 
-**Активируем их:**
+**Активировать службы:**
 ```bash
 systemctl enable mask-nvidia.service unmask-nvidia.service
 ```

@@ -1,5 +1,5 @@
 
-**Установка Systemd-boot:**
+**Установить systemd-boot:**
 ```bash
  bootctl install
 ```
