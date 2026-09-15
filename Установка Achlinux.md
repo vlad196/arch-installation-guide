@@ -517,15 +517,29 @@ sed -i "/^HOOKS=/ s/\(block\)\(.*\)$/\1 sd-encrypt\2/" /etc/mkinitcpio.conf.d/mk
 >
 >Про шифрование https://ventureo.codeberg.page/source/boot.html#initramfs
 
-**Добавить /etc/crypttab.initramfs: **
+**Создать /etc/crypttab:**
+>[!NOTE]
+>Начиная с systemd 255 отдельный `/etc/crypttab.initramfs` не используется. Устройства для разблокировки в initramfs указываются в `/etc/crypttab` с опцией `x-initrd.attach`.
+>После любого изменения записей с `x-initrd.attach` обязательно пересобрать initramfs: `mkinitcpio -P`.
+
 ```bash
-cat << _EOF_ > /etc/crypttab.initramfs
+cat << _EOF_ > /etc/crypttab
+# Configuration for encrypted block devices.
+# See crypttab(5) for details.
+
+# <name>  <device>  <password>  <options>
+
 # Mount /dev/mapper/swap re-encrypting it with a fresh key each reboot
-swap UUID=$NVME0N1P2 none timeout=180,tpm2-device=auto
+swap UUID=$NVME0N1P2 none x-initrd.attach,timeout=180,tpm2-device=auto
 # Mount /dev/mapper/root with the key from TPM
-root UUID=$NVME0N1P3 none timeout=180,tpm2-device=auto,discard
+root UUID=$NVME0N1P3 none x-initrd.attach,timeout=180,tpm2-device=auto,discard
 _EOF_
 ```
+>[!WARNING]
+>В `/etc/kernel/cmdline` не должно быть параметров `rd.luks.name` или `rd.luks.uuid` — иначе активируются только указанные там устройства, а записи из crypttab игнорируются с ошибкой `Not creating device ... because it was not specified on the kernel command line`.
+
+>[!NOTE]
+>Опция `none` в поле пароля обязательна, иначе TPM2 не будет использован и система запросит ввод пароля.
 ### Установка SECURE BOOT:
 ```bash
 runuser -u vlad paru -S  sbctl
@@ -785,6 +799,15 @@ systemctl enable avahi-daemon.service
 cat << _EOF_ >> /etc/systemd/resolved.conf.d/disable-mDNS.conf
 [Resolve]
 MulticastDNS=false
+_EOF_
+```
+
+>[!NOTE]
+>Если будет sing-box, для предотвращения петли нужно выключить DNSOverTLS. systemd-resolved шлёт DNS на 853 порт, который sing-box не обрабатывает как DNS и обрабатывает как обычное соединение и начинает зря через себя гонять DNS трафик.
+```bash
+cat << _EOF_ >> /etc/systemd/resolved.conf.d/disable-DNSOverTLS.conf
+[Resolve]
+DNSOverTLS=false
 _EOF_
 ```
 
