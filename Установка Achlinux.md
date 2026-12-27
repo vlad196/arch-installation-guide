@@ -200,8 +200,18 @@ _EOF_
 #### Создание хоста:
 **Создать имя хоста:**
 ```bash
-echo "ArchLinux" >> /etc/hostname
+echo "vlad-arch" >> /etc/hostname
 ```
+**Добавить локальное разрешение имени:**
+```bash
+cat << _EOF_ >> /etc/hosts
+127.0.1.1 vlad-arch.localdomain vlad-arch
+_EOF_
+```
+>[!NOTE]
+>`ArchLinux` — неудачное имя по умолчанию: если в локальной сети уже есть устройство с таким именем, Avahi/mDNS переименует хост в `ArchLinux-2`, `ArchLinux-3` и т.д. В результате `hostname.local` перестаёт быть предсказуемым, а KDE Connect и другие сервисы discovery могут работать нестабильно. Имя должно быть уникальным.
+>
+>Avahi публикует имя в зоне `.local`. Домен `.lan` он не обслуживает: для `homeserver.lan` нужен локальный DNS (dnsmasq, роутер, systemd-resolved) или запись в `/etc/hosts`.
 
 ### Создание пользователя:
 **Создать пароль для root:**
@@ -270,6 +280,12 @@ sed '/FileManager/s/vifm$/nvim/' -i /etc/paru.conf
 ```bash
 sed '/SudoLoop/s/^#//' -i /etc/paru.conf
 ```
+**Удалять сборочные зависимости после установки:**
+```bash
+sed '/RemoveMake/s/^#//' -i /etc/paru.conf
+```
+>[!NOTE]
+>Без `RemoveMake` paru оставляет после сборок AUR `makedepends` (`cmake`, `rust`, `go`, `swig` и т.п.). Они помечаются как зависимости, но после установки пакета уже никому не нужны и копятся как сироты (`pacman -Qtdq`).
 
 >[!NOTE]
 >Пакеты из репозиториев (не AUR) можно устанавливать и напрямую через `pacman -S` от root. `runuser -u vlad paru` используется для единообразия — сначала `paru` проверяет репозитории, затем AUR.
@@ -292,6 +308,8 @@ sed '/\[core-testing\]/i\
 sed '/ParallelDownloads =/s/^#//' -i /etc/pacman.conf && \
 sed '/Color/s/^#//' -i /etc/pacman.conf
 ```
+>[!WARNING]
+>CachyOS-директива `PrettyProgressBar` в `pacman.conf` не понимается alpm-бэкендом PackageKit (`Failed to initialize alpm: unrecognised directive`), из-за чего Discover/PackageKit могут падать. Если нужен Discover — закомментировать `PrettyProgressBar`; цена — пропадёт цветной прогресс-бар pacman.
 
 **Добавить репозитории:**
 Объявление через комментарий о участке со своими репозиториями
@@ -358,7 +376,7 @@ wl-clipboard terminus-font xdg-utils mailcap
 ```
 
 ```bash
-runuser -u vlad paru -S --asdeps --needed bat devtools lib32-dbus pipewire-pulse pipewire-jack lib32-pipewire-jack lib32-libavtp lib32-libsamplerate lib32-libpulse lib32-speexdsp lib32-pipewire-v4l2
+runuser -u vlad paru -S --asdeps --needed bat devtools lib32-dbus pipewire-pulse pipewire-jack lib32-pipewire-jack lib32-libavtp lib32-libsamplerate lib32-libpulse lib32-speexdsp lib32-pipewire-v4l2 pipewire-alsa gst-plugin-pipewire pipewire-onnx
 ```
 ## Первоначальная настройка:
 ### Включение и настройка сети и bluetooth:
@@ -399,15 +417,7 @@ systemctl enable ananicy-cpp.service
 ```bash
 systemctl enable systemd-oomd.service
 ```
-### irqbalance
-**Установить:**
-```bash
-runuser -u vlad paru -S irqbalance
-```
-**Запустить:**
-```bash
-systemctl enable irqbalance.service
-```
+
 ### ccache
 **Установить:**
 ```bash
@@ -456,7 +466,7 @@ ACTION=="add|change", KERNEL=="sd[a-z]*", ATTR{queue/rotational}=="1", \
 
 # SSD
 ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-9]*", ATTR{queue/rotational}=="0", \
-    ATTR{queue/scheduler}="adaios"
+    ATTR{queue/scheduler}="adios"
 
 # NVMe SSD
 ACTION=="add|change", KERNEL=="nvme[0-9]*", ATTR{queue/rotational}=="0", \
@@ -503,14 +513,16 @@ echo ntsync > /etc/modules-load.d/ntsync.conf
 cp /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/mkinitcpio.conf
 ```
 
-**Отредактировать hook mkinitcpio, включить туда модули systemd и после block хуки sd encrypt. Изменить шифрование:**
+**Отредактировать hook mkinitcpio, включить туда модули systemd и после block хуки sd encrypt. Изменить сжатие:**
 ```bash
-sed -i '/COMPRESSION="lz4"/s/^#//' -i /etc/mkinitcpio.conf.d/mkinitcpio.conf &&\
-sed -i '/COMPRESSION_OPTIONS=()/s/^#//' -i /etc/mkinitcpio.conf.d/mkinitcpio.conf &&\
-sed -i 's/^\(COMPRESSION_OPTIONS=(\))$/\1-9)/' /etc/mkinitcpio.conf.d/mkinitcpio.conf  && \
+sed -i '/^#COMPRESSION="zstd"/s/^#//' /etc/mkinitcpio.conf.d/mkinitcpio.conf && \
 sed -i '/^HOOKS=/ s/keymap consolefont/sd-vconsole/' /etc/mkinitcpio.conf.d/mkinitcpio.conf && \
 sed -i "/^HOOKS=/ s/\(block\)\(.*\)$/\1 sd-encrypt\2/" /etc/mkinitcpio.conf.d/mkinitcpio.conf
 ```
+
+>[!NOTE]
+>Используется `zstd` — дефолт mkinitcpio с ядра 5.9: лучшее сжатие чем у lz4 при быстрой распаковке. `lz4` с `COMPRESSION_OPTIONS=(-9)` может дать образ, который ядро не распаковывает (`Initramfs unpacking failed: Decoding failed`). `COMPRESSION_OPTIONS` оставить закомментированными: Arch Wiki не рекомендует использовать эту опцию.
+
 >[!NOTE]
 >Когда есть systemd, хук resume не нужен
 >https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Configure_the_initramfs
@@ -567,19 +579,21 @@ sbctl enroll-keys --microsoft
 **Добавить опции основного ядра в cmdline:**
 ```bash
 cat << _EOF_ > /etc/kernel/cmdline
-options page_alloc.shuffle=1 root=$ROOT rootflags=atgc resume=$SWAP rw
+page_alloc.shuffle=1 root=$ROOT rootflags=atgc resume=$SWAP rw
 _EOF_
 ```
 **Добавить опции для fallback ядра:**
 ```bash
 cat << _EOF_ > /etc/kernel/cmdline-base
-options page_alloc.shuffle=1 root=$ROOT rootflags=atgc rw
+page_alloc.shuffle=1 root=$ROOT rootflags=atgc rw
 _EOF_
 ```
 >[!NOTE]
 >**page_alloc.shuffle=1** - Этот параметр рандомизирует свободные списки
 > распределителя страниц. Улучшает производительность при работе с ОЗУ с очень быстрыми накопителями (NVMe, Optane). Подробнее [тут](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=e900a918b0984ec8f2eb150b8477a47b75d17692).
 >Доп. информация здесь: https://ventureo.codeberg.page/source/kernel-parameters.html
+>
+>В `/etc/kernel/cmdline` должен быть только список параметров. Слово `options` — синтаксис modprobe.d, в cmdline оно попадает мусорным аргументом ядра.
 >
 >**root=** - опция, указывающая какой раздел грузить как root (в данном случае это логический диск)
 >resume= -опция, показывающий системе swap раздел, необходимый при сне.
@@ -592,6 +606,9 @@ _EOF_
 > Раньше был параметр `resume=$SWAP` для пробуждения из гибернизации, но компоненты systemd научились работать без этого указателя.
 >
 > Если стоит busybox, необходимо вернуть этот параметр.
+
+>[!NOTE]
+>`module_blacklist` — это переключатель режима, а не общий параметр. В `/etc/kernel/cmdline` (Nouveau) блокируется `nvidia`, в `/etc/kernel/cmdline-nvidia` — `nouveau`. Не добавлять оба blacklist'а в один cmdline: тогда не загрузится ни один драйвер.
 
 **Добавить в переменные нужные ядра:**
 ```bash
@@ -636,7 +653,7 @@ mkdir -p /efi/EFI/LINUX
 
 **Установить ядро и нужные компоненты:**
 ```bash
-runuser -u vlad paru -S --needed $MAIN_KERNEL  $MAIN_KERNEL-headers mkinitcpio-firmware
+runuser -u vlad paru -S --needed $MAIN_KERNEL  $MAIN_KERNEL-headers mkinitcpio-firmware systemd-ukify
 ```
 
 ```bash
@@ -669,6 +686,52 @@ _EOF_
 ```bash
 mkinitcpio -P
 ```
+>[!NOTE]
+>`WARNING: Possibly missing firmware for module: 'qat_6xxx'` можно игнорировать: Intel ещё не выложила эту прошивку в linux-firmware, а железа QuickAssist в обычных системах нет. Аналогично безвредны предупреждения про `qat_420xx`, `qat_402xx` и другие крипто-модули.
+
+>[!NOTE]
+>При использовании UKI файлы `/boot/initramfs-*.img` не используются (systemd-boot грузит образы из `/efi/EFI/Linux`). Их можно удалить, чтобы не путали: `rm -f /boot/initramfs-*.img`.
+
+>[!NOTE]
+>`Initramfs unpacking failed: Decoding failed` не всегда означает повреждение initramfs. Сообщение зависит от компрессии: при другом сжатии (например, `zstd` вместо `lz4`/`xz`) оно может исчезнуть. Реагировать нужно, только если система не загрузилась или не смонтировала root; при успешной загрузке это диагностический шум.
+
+#### Автоматическая пересборка UKI при изменении cmdline
+>[!NOTE]
+>Пакетный хук `90-mkinitcpio-install.hook` пересобирает initramfs/UKI при обновлении ядра, `mkinitcpio` или прошивок, но не при ручном изменении `/etc/kernel/cmdline*`. Чтобы не забывать `mkinitcpio -P`, можно добавить systemd path unit.
+
+**Создать unit для пересборки:**
+```bash
+cat << _EOF_ > /etc/systemd/system/uki-rebuild.service
+[Unit]
+Description=Rebuild UKI after kernel cmdline change
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mkinitcpio -P
+_EOF_
+```
+**Создать path unit:**
+```bash
+cat << _EOF_ > /etc/systemd/system/uki-rebuild.path
+[Unit]
+Description=Watch kernel cmdline changes
+
+[Path]
+PathChanged=/etc/kernel/cmdline
+PathChanged=/etc/kernel/cmdline-nvidia
+Unit=uki-rebuild.service
+
+[Install]
+WantedBy=paths.target
+_EOF_
+```
+**Включить:**
+```bash
+systemctl daemon-reload
+systemctl enable --now uki-rebuild.path
+```
+
 ### Подпись файлов efi созданными ключами:
 **Подписать Windows файлы:**
 ```bash
@@ -749,14 +812,23 @@ sed -i "/^HOOKS=/ s/\(systemd\)\(.*\)$/\1 plymouth\2/" /etc/mkinitcpio.conf.d/mk
 > У nvidia plymouth появляется довольно поздно и это нормально.
 > Всё из-за поздней загрузки kms
 ### Настройка plymouth:
-**Установка пакетов:**
+**Установка пакета:**
 ```bash
-runuser -u vlad paru -S plymouth plymouth-theme-arch-bgrt
+runuser -u vlad paru -S --needed plymouth
 ```
-**Выбрать тему arch-bqrt:**
+**Выбрать встроенную тему Arch (spinner):**
 ```
-plymouth-set-default-theme -R arch-bgrt
+plymouth-set-default-theme -R spinner
 ```
+>[!NOTE]
+>Отдельный пакет `plymouth-theme-arch-bgrt` из AUR больше не нужен: он заброшен с 2023 года, а встроенная тема `spinner` уже содержит логотип Arch. Тема `bgrt` тоже входит в `plymouth` — она использует логотип из прошивки (BGRT): `plymouth-set-default-theme -R bgrt`.
+
+**Установить тему Breeze для KDE (опционально):**
+```bash
+runuser -u vlad paru -S --asdeps --needed breeze-plymouth
+```
+>[!NOTE]
+>Тема выбирается в System Settings → Appearance → Splash Screen (Plymouth KCM) или командой `plymouth-set-default-theme -R breeze`; после смены темы пересобрать initramfs: `mkinitcpio -P`.
 ## Начало настройки рабочего окружения:
 
 #### Украшаем окно приветствия:
@@ -786,6 +858,13 @@ _EOF_
 ```bash
 runuser -u vlad paru -S --needed avahi nss-mdns
 ```
+
+**Опционально — веб-список Zeroconf-сервисов:**
+```bash
+runuser -u vlad paru -S --asdeps --needed avahi-bookmarks
+```
+>[!NOTE]
+>`avahi-bookmarks` запускает веб-страницу на `http://localhost:8080` со списком обнаруженных mDNS-сервисов; нужен запущенный `avahi-daemon`.
 
 **Включить avahi-daemon.service:**
 ```bash
@@ -827,11 +906,23 @@ systemctl enable apparmor.service
 ```bash
 sed -i -e 's/$/ lsm=landlock,lockdown,yama,integrity,apparmor,bpf audit=1 audit_backlog_limit=8192/' /etc/kernel/cmdline
 ```
+>[!INFO]
+>`audit=1` включает ядерную подсистему аудита. Она пишет события в audit netlink; если `auditd` не запущен, часть уходит в printk/journald. `lsm=...` включает AppArmor и другие LSM, а их отказы тоже идут через audit.
+>
+>`audit=1` полезен для разбора отказов AppArmor, контроля входов и изменений файлов, а также для требований совместимости. Цена — дополнительный объём логов и небольшие накладные расходы. `audit_backlog_limit=8192` увеличивает очередь, чтобы при всплеске событий не было `audit: kauditd hold queue overflow`.
+>
+>`kauditd_printk_skb: N callbacks suppressed` — это rate-limit вывода в printk, а не ошибка: audit-события не успевают печататься в journald. Смотреть их лучше через `ausearch`/`aureport`, если запущен `auditd`.
+
+**Пример правила для отслеживания изменений `/etc/passwd`:**
+```bash
+auditctl -w /etc/passwd -p wa -k passwd_changes
+```
+**Проверить события:**
+```bash
+ausearch -k passwd_changes
+```
 >[!NOTE]
->audit_backlog_limit=8192 используется для предотвращения ошибки:
->'''bash
->audit: kauditd hold queue overflow
->'''
+>Правило выше действует до перезагрузки. Для постоянного хранения добавить его в файл в `/etc/audit/rules.d/` и перезапустить `auditd`.
 
 **Обновить и подписать ядро:**
 ```bash
@@ -923,8 +1014,10 @@ _EOF_'
 
 ### Шрифты:
 ```bash
-runuser -u vlad paru -S --needed ttf-ubuntu-nerd ttf-spacemono ttf-meslo-nerd-font-powerlevel10k
+runuser -u vlad paru -S --needed ttf-ubuntu-nerd ttf-space-mono-nerd ttf-meslo-nerd-font-powerlevel10k
 ```
+>[!NOTE]
+>Пакета `ttf-spacemono` больше нет в AUR. Актуальная замена — `ttf-space-mono-nerd` из `extra` (тот же Space Mono с патчем Nerd Font). Если нужен шрифт без патча — `ttf-space-mono` из AUR.
 
 ### Trim:
 #### Непрерывный Trim:
@@ -1060,19 +1153,33 @@ sudo mkinitcpio -P
 ## Переменные для wayland
 
 > [!NOTE]
-Все подробности можно посмотреть на том же nvidia-tweaks
+> Все подробности можно посмотреть на том же nvidia-tweaks
 
 ```bash
 sudo bash -c 'mkdir -p /etc/environment.d && \
-cat << _EOF_ >> /etc/environment.d/10-wayland.conf
+cat << _EOF_ > /etc/environment.d/10-wayland.conf
 CLUTTER_BACKEND=wayland
 MOZ_DBUS_REMOTE=1
 #_JAVA_AWT_WM_NONREPARENTING=1 #use only with on-reparenting window manager
 ELECTRON_OZONE_PLATFORM_HINT=auto
+GTK_USE_PORTAL=1
+PROTON_ENABLE_WAYLAND=1
 _EOF_'
 ```
-> [!NOTE]
-> Логичней использовать окружения не сессий или пользователей, а сессии графических сред. Поэтому установить не в переменные оболочки или environment, а в переменные окружения wayland
+>[!NOTE]
+>`GTK_USE_PORTAL=1` заставляет GTK3/GTK4-приложения и Firefox отдавать файловые диалоги порталу, и в KDE-сессии они открывают KDE-диалог, а не свой GTK-диалог.
+
+>[!NOTE]
+>`PROTON_ENABLE_WAYLAND=1` запускает Proton-игры нативно на Wayland. NTSync в Proton-CachyOS включён по умолчанию; отключается `PROTON_NO_NTSYNC=1`.
+
+>[!WARNING]
+>Не задавать глобально `SDL_VIDEODRIVER=wayland` — ломает часть игр; SDL2 сам выбирает Wayland. `QT_QPA_PLATFORM=wayland;xcb` тоже не нужен: Qt5 и Qt6 выбирают Wayland автоматически в Wayland-сессии.
+
+>[!NOTE]
+>Приложения, запускаемые через `pkexec` (например Ventoy, WoeUSB), теряют `WAYLAND_DISPLAY` и `XDG_RUNTIME_DIR` и уходят в XWayland. Обход: `pkexec env WAYLAND_DISPLAY=$WAYLAND_DISPLAY XDG_RUNTIME_DIR=/run/user/$(id -u) <команда>`.
+
+>[!NOTE]
+>Логичней использовать окружения не сессий или пользователей, а сессии графических сред. Поэтому установить не в переменные оболочки или environment, а в переменные окружения wayland
 
 >[!WARNING]
 >Не каждое окружение самостоятельно использует это расположение
@@ -1110,6 +1217,9 @@ _EOF_
 ```bash
 sudo ufw allow ReadyMedia
 ```
+
+>[!NOTE]
+>Если IPTV-плейлист использует multicast (`udp://@239.x.x.x:port` или `rtp://...`), входящий multicast блокируется UFW. Для одного клиента и HTTP/HLS-плейлиста (`http://homeserver.lan/...`) multicast не нужен — достаточно разрешить TCP-порт. Для multicast нужен IGMP/мультикаст-роутинг на пути и отдельное правило UFW.
 
 **Включение ufw:**
 ```bash
@@ -1157,6 +1267,10 @@ sudo chmod 700 /etc/cron.monthly
 ```
 ### pam_pwquality
 pam_pwquality предоставляет защиту от перебора по словарю и помогает настроить политики паролей для всей системы.
+**Установить:**
+```bash
+sudo pacman -S --needed libpwquality
+```
 Добавление политики:
 ```bash
 sudo bash -c 'cat << _EOF_ > "/etc/pam.d/passwd"

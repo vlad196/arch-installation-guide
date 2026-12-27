@@ -1,5 +1,14 @@
 Nouveau в очень активной разработке, поэтому чем более поздние пакеты, тем лучше его работа
 В частности необходимы как можно поздние пакеты linux (удобен linux-mainline. Linux-git избыточно часто собирается) и mesa
+
+#### Ограничения режима
+>[!NOTE]
+>`Module nvidia is blacklisted` — норма для этого режима: `/etc/kernel/cmdline` блокирует проприетарный модуль, а приложения могут пытаться его загрузить. Это не ошибка.
+>
+>`MESA: warning: zink: PERF WARNING!` — тоже норма: nouveau в Mesa 26 рендерит OpenGL через zink (NVK/Vulkan). Предупреждение говорит о производительности, а не о поломке.
+>
+>CUDA, NVENC, `nvidia-smi` и GPU-ускорение Ollama в nouveau недоступны. На RTX 2070 (TU106) они работают в NVIDIA-режиме: open-модуль NVIDIA поддерживает Turing. Для этого нужно загрузиться в UKI `arch-linux-cachyos-nvidia.efi`, где `/etc/kernel/cmdline-nvidia` блокирует `nouveau`.
+
 #### Пакеты:
 Если нужен vulkan-nouveau-git, чтобы его не собирать, добавить репозиторий chaotic-aur или cachyos
 

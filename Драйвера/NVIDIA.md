@@ -68,6 +68,7 @@ pacman -Sy --needed nvidia-dkms lib32-nvidia-utils
 
 ```bash
 pacman -S nvidia-settings opencl-nvidia
+```
 
 **Убираем module_blacklist в /dev/null, который появляется вместе с пакетом nvidia-utils:**
 ```bash
@@ -102,7 +103,11 @@ ln -s /dev/null /etc/systemd/system/systemd-hybrid-sleep.service.d/10-nvidia-no-
 
 ```bash
 cat << _EOF_ > /etc/modprobe.d/nvidia-tweaks.conf
-options nvidia NVreg_UsePageAttributeTable=1
+# options nvidia NVreg_UsePageAttributeTable=1
+#
+# В open-модуле (615+) этого параметра больше нет: ядро выдаёт
+# nvidia: unknown parameter 'NVreg_UsePageAttributeTable' ignored.
+# Раскомментировать только для проприетарного nvidia-dkms, если параметр поддерживается.
 #
 # NVreg_UsePageAttributeTable=1 (Default 0) - Activating the better
 # memory management method (PAT). The PAT method creates a partition type table
@@ -156,10 +161,15 @@ options nvidia NVreg_DynamicPowerManagement=0x02
 # This options unlock new nvidia framebuffer
 _EOF_
 ```
+>[!NOTE]
+>Проверить, что в `/etc/modprobe.d/nvidia-tweaks.conf` строка `NVreg_UsePageAttributeTable` закомментирована. Если файл остался от старой установки, при загрузке NVIDIA-режима ядро напишет `nvidia: unknown parameter 'NVreg_UsePageAttributeTable' ignored`.
+
 **Сгенерировать initramfs:**
 ```bash
 mkinitcpio -P
 ```
+>[!NOTE]
+>При ручном изменении `/etc/kernel/cmdline*` пакетный хук не пересоберёт UKI. Автоматизировать это можно systemd path unit — см. раздел «Автоматическая пересборка UKI при изменении cmdline» в `Установка Achlinux.md`.
 
 **Добавить юнит для маскирования юнитов от nvidia, когда nouveau запущен**
 ```bash
@@ -216,17 +226,21 @@ if [[ -d /proc/driver/nvidia ]]; then
            DXVK_NVAPI_DRS_NGX_DLSS_RR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
            DXVK_NVAPI_DRS_NGX_DLSS_SR_OVERRIDE_RENDER_PRESET_SELECTION=render_preset_latest \
            WEBKIT_DISABLE_DMABUF_RENDERER=1 \
-           __GL_SHADER_DISK_CACHE_SIZE=12000000000
+           __GL_SHADER_DISK_CACHE_SIZE=12000000000 \
+           VKD3D_CONFIG=dxr11,dxr \
+           PROTON_ENABLE_NVAPI=1
 else
     # Nouveau
-    export __GLX_VENDOR_LIBRARY_FILENAMES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
-           VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nouveau_icd.i686.json:/usr/share/vulkan/icd.d/nouveau_icd.x86_64.json \
-           MESA_VK_DEVICE_SELECT=10de:1f02 \
-           NOUVEAU_USE_ZINK=true \
-           ZINK_DEBUG=ioopt
+    export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nouveau_icd.json
 fi
 _EOF_
 ```
+>[!WARNING]
+>**Не указывать в `VK_DRIVER_FILES` пути вида `nouveau_icd.i686.json` / `nouveau_icd.x86_64.json`** — в репозитории Arch такого разделения нет, файл один: `/usr/share/vulkan/icd.d/nouveau_icd.json`.
+>GL у nouveau в Mesa 26 рендерится через zink (GL on NVK/Vulkan), поэтому при неверном `VK_DRIVER_FILES` загрузчик Vulkan не находит ни одного ICD (`vkCreateInstance: Found no drivers!`), zink не инициализируется и всё падает в `llvmpipe`/`kms_swrast`.
+>Явное указание одного файла заодно отсекает `nvidia_icd.json`, который продолжает лежать в `icd.d` от пакета `nvidia-utils`.
+>Переменные вида `__GLX_VENDOR_LIBRARY_FILENAMES` и `MESA_VK_DEVICE_SELECT` в текущих Mesa/glvnd не используются (`MESA_VK_DEVICE_SELECT` вообще отсутствует в бинарниках Mesa) — они ничего не делают.
+>Также `NOUVEAU_USE_ZINK` в Mesa 26 избыточен: zink у nouveau уже дефолтный.
 
 **Активировать службы:**
 ```bash

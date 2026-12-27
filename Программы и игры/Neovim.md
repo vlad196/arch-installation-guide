@@ -2,6 +2,12 @@
 ```bash
 paru -S --needed neovim npm ripgrep lazygit wl-clipboard tree-sitter tree-sitter-markdown tree-sitter-python
 ```
+**Опциональные зависимости:**
+```bash
+paru -S --asdeps --needed python-pynvim
+```
+>[!INFO]
+>`python-pynvim` — поддержка Python-плагинов Neovim. `xclip`/`xsel` не нужны: в Wayland используется `wl-clipboard`.
 >[!INFO]
 >rigrep - инструмент, который ищет файлы по описанным патернам
 >lazygit - утилита для работы с git

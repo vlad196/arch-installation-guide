@@ -30,6 +30,8 @@ flatpak override --user --socket=wayland --env=OBSIDIAN_DISABLE_GPU=1 md.obsidia
 flatpak override --user --socket=wayland com.discordapp.Discord
 ```
 >[!NOTE]
+>Сам по себе `--socket=wayland` не переключает Electron на Wayland, а глобального `ELECTRON_OZONE_PLATFORM_HINT=auto` недостаточно: Discord падает с `GPU process isn't usable`. Нужен явный `--ozone-platform=wayland` (вариант 2).
+>[!NOTE]
 >Если нужны ещё разрешения: [flathub/com.discordapp.Discord (github.com)](https://github.com/flathub/com.discordapp.Discord)
 
 2-ой вариант:

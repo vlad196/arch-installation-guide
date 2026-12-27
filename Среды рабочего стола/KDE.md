@@ -4,8 +4,29 @@ runuser -u vlad paru -Sy --needed plasma-meta kde-{graphics,system,utilities,mul
 ```
 
 ```bash
-runuser -u vlad paru -S --asdep --needed {flatpak,plymouth}-kcm cracklib galera judy perl-dbd-mariadb python-{mysqlclient,libevdev,pyudev,yaml,gobject,lsp-server}  gtk3 gtk4 sshfs kplotting kleopatra languagetool unrar p7zip lzop lrzip arj dosfstools fatresize {exfat,nilfs}-utils {a,h}spell speech-dispatcher gst-libav kimageformats cryfs s-nail catdoc libappimage quota-tools freetds bluez-obex libwmf libopenraw webp-pixbuf-loader maliit-keyboard kdenetwork-filesharing gvfs-smb
+runuser -u vlad paru -S --asdep --needed {flatpak,plymouth}-kcm cracklib galera judy perl-dbd-mariadb python-{mysqlclient,libevdev,pyudev,yaml,gobject,lsp-server}  gtk3 gtk4 sshfs kplotting kleopatra languagetool unrar p7zip lzop lrzip arj dosfstools fatresize {exfat,nilfs}-utils {a,h}spell speech-dispatcher gst-libav kimageformats cryfs s-nail catdoc libappimage quota-tools freetds bluez-obex libwmf libopenraw webp-pixbuf-loader kdenetwork-filesharing gvfs-smb
 ```
+
+**Опциональные зависимости приложений KDE:**
+```bash
+runuser -u vlad paru -S --asdeps --needed \
+  gvfs-mtp gvfs-gphoto2 gvfs-afc \
+  unarchiver jxrlib \
+  udisks2-btrfs udisks2-lvm2 libblockdev-dm \
+  python-mccabe python-pycodestyle python-pydocstyle python-pyflakes \
+  python-pylint python-rope autopep8 flake8 yapf python-whatthepatch \
+  lua-language-server typescript-language-server \
+  vscode-json-languageserver vscode-css-languageserver vscode-html-languageserver \
+  texlab python-pure-eval python-executing
+```
+>[!NOTE]
+>`gvfs-mtp`/`gvfs-gphoto2`/`gvfs-afc` — доступ к Android (MTP), камерам (PTP) и iPhone/iPad (AFC) в GTK/Nautilus; `unarchiver` — дополнительные архивы (RAR) для Ark/Okular; `jxrlib` — формат JPEG XR для `kimageformats`; `udisks2-btrfs`, `udisks2-lvm2` и `libblockdev-dm` — работа udisks2 и KDE Partition Manager с Btrfs, LVM и device-mapper; пакеты `python-*` и LSP-серверы — автодополнение, линтеры и форматирование в Kate (Python, Lua, TypeScript/JS, JSON, CSS/HTML, LaTeX); `python-pure-eval` и `python-executing` — более подробные stacktrace в отчётах DrKonqi (Sentry).
+>
+>Если установлен Firefox, для интеграции с Plasma дополнительно установить: `paru -S --asdeps --needed firefox-extension-plasma-integration`.
+
+>[!NOTE]
+>Экранная клавиатура: в Plasma используется нативная `plasma-keyboard` (входит в метапакет plasma, отдельно ставить не нужно). `maliit-keyboard` больше не требуется и отсутствует в репозиториях — в нём нет звуковых ассетов, а демон спамит в лог.
+
 >[!NOTE]
 >Для роли phonon backend всегда выбрать VLC, т.к. на сегодня нормально [только он и поддерживается](https://community.kde.org/Distributions/Packaging_Recommendations#Non-Plasma_packages).
 >При выборе tesdate нужно быть внимательней! Наш регион 96
@@ -48,6 +69,22 @@ _EOF_
 
 
 # KDE настройка после перезагрузки
+### Файловые диалоги (file picker):
+В KDE-сессии диалог выбора файла выглядит по-разному в зависимости от тулкита:
+
+| Тип приложения | Какой диалог | Что нужно |
+|----------------|---------------|------------|
+| Qt6 (в т.ч. не-KDE: qbittorrent, wireshark, sigil) | KDE | ничего: `plasma-integration` даёт `KDEPlasmaPlatformTheme6` |
+| Qt5 (openscad, makemkv, pulseview) | свой QFileDialog | `QT_QPA_PLATFORMTHEME=xdgdesktopportal` для конкретного приложения |
+| GTK3/GTK4 (nautilus, inkscape, lutris, virt-manager) | свой GTK-диалог | `GTK_USE_PORTAL=1` (уже задан в `10-wayland.conf`) |
+| Flatpak (любой тулкит) | KDE | ничего: уже идёт через портал |
+
+>[!NOTE]
+>`plasma-integration` 6 больше не включает Qt5-плагин темы, поэтому Qt5-приложения не могут получить KDE-диалог автоматически. Задавать `QT_QPA_PLATFORMTHEME` глобально не стоит — это переключит и Qt6-приложения с Breeze. Лучше прописать переменную только нужному приложению в его `.desktop` (или `flatpak override --env=`).
+
+>[!NOTE]
+>`GTK_USE_PORTAL=1` включает файловый портал, но шрифты и тему GTK-приложения получают через Settings-портал. В KDE по умолчанию его обслуживает `xdg-desktop-portal-kde`, который не знает GNOME-ключи. Если нужны GNOME-настройки в Flatpak GTK-приложениях — направить `org.freedesktop.impl.portal.Settings` в `gtk` (см. раздел «Портал настроек GNOME»).
+
 ### Настройка Dolphin:
 **Добавить недостающие опциональные thumbnails для файлов:**
 ```bash
@@ -57,6 +94,22 @@ paru -S --asdeps --needed libheif taglib
 ```bash
 paru -S --needed libheif resvg raw-thumbnailer kde-thumbnailer-apk
 ```
+
+### KDE PIM (Akonadi)
+>[!NOTE]
+>При старте KDE PIM 26.08 пишет `Agent instance ... has no agent account interface` на каждого агента Akonadi. Это предупреждение upstream: агенты при этом запускаются и работают. Если почта, календарь и контакты синхронизируются — игнорировать.
+>
+>Если PIM не нужен, автозапуск Akonadi можно отключить; это уберёт и фоновые процессы, и предупреждения. Если нужен — оставить.
+>
+>Ошибки `Запись не найдена, ключ: ... , папка: Akonadi Google` и `Unable to read password` означают, что ресурс не нашёл пароль в KWallet. Переавторизовать Google в System Settings → Online Accounts и проверить запись в KWallet.
+
+### Baloo
+>[!NOTE]
+>Baloo индексирует содержимое файлов; индекс может занимать несколько ГиБ (в проверенной системе — около 4 ГиБ при 600 тыс. файлов). Проверить: `balooctl6 status`.
+>
+>Если поиск по файлам не нужен, индекс можно отключить и удалить: `balooctl6 disable`, затем `balooctl6 purge`. Это освободит место и снизит I/O; если поиск нужен — оставить.
+>
+>Исторические coredump'ы `baloo_file_extractor` в `coredumpctl` не означают, что индексатор сломан сейчас: проверять новые записи после текущей загрузки.
 
 ### Автозагрузка:
 **Сделать автозагрузку usbguard:**
@@ -90,6 +143,10 @@ Type=Application
 _EOF_
 ```
 
+### Закрепление приложений
+>[!NOTE]
+>Plasma ищет `.desktop` по имени, указанному в закреплённом ярлыке. Если приложение установлено как `fi.skyjake.Lagrange.desktop`, а ярлык ссылается на `lagrange.desktop`, в логе появится `Failed to find service for Unity Launcher "lagrange.desktop"`, и ярлык не запустится. Перезакрепить приложение из меню (правильный ID — `fi.skyjake.Lagrange.desktop`).
+
 ### Включение темы breeze для приложений GTK в Flatpak.
 
 **Удостовериться, что установлены порталы gtk:**
@@ -108,6 +165,27 @@ cat << _EOF_ > $HOME/.local/share/flatpak/overrides/global
 filesystems=xdg-config/gtk-3.0:ro;xdg-config/gtk-4.0:ro;
 _EOF_
 ```
+
+### Портал настроек GNOME
+>[!NOTE]
+>`xdg-desktop-portal-kde` не реализует `org.gnome.desktop.interface` и `org.gnome.desktop.wm.preferences`, поэтому в логе появляется `Namespace ... is not supported`. Для KDE это не ошибка: настройки GTK-приложений обычно берутся из `~/.config/gtk-3.0/settings.ini`.
+>
+>Если нужны GNOME-настройки в Flatpak GTK-приложениях, направить Settings-портал в `gtk`.
+
+**Создать `portals.conf`:**
+```bash
+mkdir -p ~/.config/xdg-desktop-portal
+cat << _EOF_ > ~/.config/xdg-desktop-portal/portals.conf
+[preferred]
+default=kde
+org.freedesktop.impl.portal.Settings=gtk
+_EOF_
+```
+**Перезапустить порталы:**
+```bash
+systemctl --user restart xdg-desktop-portal.service plasma-xdg-desktop-portal-kde.service xdg-desktop-portal-gtk.service
+```
+
 ### Настройка ufw для kdeconnect:
 Создание правила:
 ```bash
@@ -122,10 +200,15 @@ _EOF_
 ```bash
 sudo ufw allow "KDE Connect"
 ```
+>[!NOTE]
+>`TypeError ... DeviceDelegate.qml` и `BackgroundAppItem.qml` — предупреждения QML upstream. Если апплет KDE Connect и системный трей отображаются нормально, ничего делать не нужно. Если список устройств пустой — переподключить телефон/устройство.
 
 ### Оптимизация Firefox
 Включить file picker Dolphin в Firefox:
 В about:config искать `widget.use-xdg-desktop-portal.file-picker`, изменить значение на `1`
+
+>[!NOTE]
+>Глобальный эквивалент для всех GTK-приложений — `GTK_USE_PORTAL=1` в `/etc/environment.d/10-wayland.conf` (см. секцию «Переменные для wayland»).
 
 Для интеграции KDE MIME type системы, прокси и file-dialog, сделать символическую ссылку MIME базы:
 ```bash
