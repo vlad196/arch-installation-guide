@@ -27,5 +27,8 @@ sudo aa-enforce <program>
 >Подробную информацию мы можем найти здесь: https://gitlab.com/apparmor/apparmor/-/wikis/Profiling_with_tools
 
 
+>[!NOTE]
+>Файлы профилей в `/etc/apparmor.d` должны быть читаемы пользователю (каталоги `755`, файлы `644`). Если после `aa-logprof` или ручного создания файл в `/etc/apparmor.d/local/` получил права `600`, `aa-notify` под обычным пользователем падает с `PermissionError` на `include if exists <local/...>`. Исправить: `sudo chmod 644 /etc/apparmor.d/local/<файл>`.
+
 >[!INFO]
 >Wiki по AppArmor: https://gitlab.com/apparmor/apparmor/-/wikis/home

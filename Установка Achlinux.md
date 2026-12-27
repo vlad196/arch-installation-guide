@@ -945,6 +945,12 @@ usermod vlad -aG audit
 ```bash
 sed '/log_group = root/s/root/audit/' -i /etc/audit/auditd.conf
 ```
+**Чтобы systemd-tmpfiles не сбрасывал права `/var/log/audit` (Arch Wiki):**
+```bash
+cat << _EOF_ > /etc/tmpfiles.d/audit.conf
+z /var/log/audit 750 root audit - -
+_EOF_
+```
 **Создать папку автостарт, если нет:**
 ```bash
 runuser -u vlad mkdir -p /home/vlad/.config/autostart

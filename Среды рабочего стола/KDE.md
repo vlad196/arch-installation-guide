@@ -105,11 +105,31 @@ paru -S --needed libheif resvg raw-thumbnailer kde-thumbnailer-apk
 
 ### Baloo
 >[!NOTE]
->Baloo индексирует содержимое файлов; индекс может занимать несколько ГиБ (в проверенной системе — около 4 ГиБ при 600 тыс. файлов). Проверить: `balooctl6 status`.
+>Baloo индексирует содержимое файлов для поиска в KRunner и Dolphin; индекс может занимать несколько ГиБ (в проверенной системе — около 4 ГиБ при 600 тыс. файлов). Проверить состояние: `balooctl6 status`, размер индекса: `balooctl6 indexSize`.
 >
->Если поиск по файлам не нужен, индекс можно отключить и удалить: `balooctl6 disable`, затем `balooctl6 purge`. Это освободит место и снизит I/O; если поиск нужен — оставить.
+>По умолчанию индексируется весь `$HOME`. Если домашний каталог большой (репозитории, кэши, игры), лучше индексировать только диск с данными и исключить мусорные каталоги. Настройка хранится в `~/.config/baloofilerc`:
+
+**Настроить индексацию только `/mnt/storage` с исключениями:**
+```ini
+[Basic Settings]
+Indexing-Enabled=true
+
+[General]
+folders[$e]=/mnt/storage/
+exclude folders[$e]=/mnt/storage/.Trash-1000/,/mnt/storage/$$RECYCLE.BIN/,/mnt/storage/System Volume Information/,/mnt/storage/msdownld.tmp/,/mnt/storage/lost+found/,/mnt/storage/Загрузки/lost+found/,/mnt/storage/vms/,/mnt/storage/YandexDisk/Удаленные/,/mnt/storage/YandexDisk/.sync/
+```
+>[!NOTE]
+>В ключах с суффиксом `[$e]` KConfig раскрывает переменные окружения (`$HOME`), поэтому для literal-каталога `$RECYCLE.BIN` нужно экранирование `$$RECYCLE.BIN`. Пути с пробелами (например, `System Volume Information`) указываются как есть.
 >
->Исторические coredump'ы `baloo_file_extractor` в `coredumpctl` не означают, что индексатор сломан сейчас: проверять новые записи после текущей загрузки.
+>Исключаются корзины (`.Trash-1000`, `$RECYCLE.BIN`), системные метаданные Windows (`System Volume Information`), временные/потерянные каталоги (`msdownld.tmp`, `lost+found`), образы VM (`vms`), удалённые файлы и служебный `.sync` Яндекс.Диска.
+
+**Включить индексацию:**
+```bash
+balooctl6 enable
+balooctl6 status
+```
+>[!NOTE]
+>Для уже существующего индекса от `$HOME` можно очистить старую базу: `balooctl6 purge`, затем снова `balooctl6 enable`. Исторические coredump'ы `baloo_file_extractor` в `coredumpctl` не означают, что индексатор сломан сейчас: проверять новые записи после текущей загрузки.
 
 ### Автозагрузка:
 **Сделать автозагрузку usbguard:**
